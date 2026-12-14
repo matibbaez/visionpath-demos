@@ -9,7 +9,7 @@ const IDENTIDADES = {
 } as const;
 ---
 <Base title="VisionPath · Demos privadas" description="Tablero privado de demos de VisionPath." identidad="juridico">
-  <main class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+  <main id="tablero" hidden class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
     <header class="grid gap-6 border-b-2 border-rule pb-10 lg:grid-cols-12 lg:items-end">
       <div class="lg:col-span-8">
         <p class="text-sm text-muted">VisionPath, uso interno</p>
@@ -45,6 +45,20 @@ const IDENTIDADES = {
     </ul>
     <p class="mt-10 text-sm text-muted">Para sumar un prospecto, agregalo en <code>src/data/prospectos.ts</code>.</p>
   </main>
+  <script is:inline>
+    // Acceso al tablero: ?k=vp2026 (se recuerda en este navegador). Sin clave, se va al sitio de VisionPath.
+    (function () {
+      var KEY = 'vp2026';
+      var ok = false;
+      try {
+        var k = new URLSearchParams(location.search).get('k');
+        if (k === KEY) { localStorage.setItem('vp_k', KEY); ok = true; history.replaceState(null, '', location.pathname); }
+        else ok = localStorage.getItem('vp_k') === KEY;
+      } catch (e) {}
+      if (ok) document.getElementById('tablero').hidden = false;
+      else location.replace('https://wearevisionpath.com');
+    })();
+  </script>
   <script>
     document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((b) =>
       b.addEventListener('click', async () => {
