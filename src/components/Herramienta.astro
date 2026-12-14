@@ -1,0 +1,64 @@
+---
+import type { Prospecto } from '../data/prospectos';
+import { waBase } from '../data/prospectos';
+interface Props { p: Prospecto }
+const { p } = Astro.props;
+const ed = p.tema === 'editorial';
+const estudio = p.tipo === 'estudio';
+const config = JSON.stringify(
+  estudio
+    ? { nombre: p.nombre, waBase: waBase(p), casos: p.herramienta }
+    : { nombre: p.nombre, waBase: waBase(p), ramos: p.herramienta, respuesta: p.respuesta ?? 'a la brevedad' },
+);
+const pasos = estudio
+  ? [
+      { t: 'Elija el tipo de caso', d: 'Accidente, ART, despido u otro motivo de consulta.' },
+      { t: 'Indique cuándo ocurrió', d: 'Así vemos cuánto margen queda para reclamar.' },
+      { t: 'Cuente qué documentación tiene', d: 'Denuncia, recibos, certificados: lo que tenga a mano.' },
+    ]
+  : [
+      { t: 'Elegí el ramo', d: 'Auto, moto, comercio, ART u hogar.' },
+      { t: 'Contanos qué querés asegurar', d: 'Pocos datos del vehículo, local o inmueble.' },
+      { t: 'Dejá tu nombre', d: 'Con eso armamos el pedido y lo mandamos por WhatsApp.' },
+    ];
+const salida = estudio
+  ? 'Al final recibe la lista de documentación para preparar y un resumen listo para enviar al estudio por WhatsApp.'
+  : 'Al final ves tu solicitud completa y la enviás por WhatsApp con un toque, sin volver a escribir nada.';
+---
+<section id="herramienta" class:list={[ed ? 'border-y-2 border-rule bg-soft' : 'border-y border-line bg-soft']}>
+  <div class="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-12 lg:gap-x-14">
+    <div class="lg:col-span-5">
+      <p class="text-sm text-muted">{estudio ? 'Pre-evaluador de viabilidad' : 'Cotizador guiado'}</p>
+      <h2 class="display mt-3 text-[clamp(2.2rem,4.4vw,3.6rem)]">
+        {estudio ? 'Sepa en tres pasos qué tiene que preparar' : 'Tu cotización en tres pasos'}
+      </h2>
+      <p class="mt-5 max-w-md leading-relaxed text-muted">
+        {estudio
+          ? 'Una orientación inicial, sin costo y sin compromiso, antes de escribirle al estudio.'
+          : 'Una forma rápida de pedir precio, sin llamadas ni formularios largos.'}
+      </p>
+      <ol class="mt-9 hidden border-t border-rule lg:block">
+        {pasos.map((s, i) => (
+          <li class="grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-line py-4">
+            <span class="display text-2xl leading-none text-accent">{i + 1}</span>
+            <div>
+              <p class="font-semibold">{s.t}</p>
+              <p class="mt-0.5 text-[14px] leading-snug text-muted">{s.d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-5 hidden max-w-md text-[14px] leading-relaxed text-muted lg:block">{salida}</p>
+    </div>
+    <div class="lg:col-span-7">
+      <div class="border border-rule bg-surface p-6 rounded-ctl sm:p-9 lg:sticky lg:top-20">
+        <div id={estudio ? 'evaluador' : 'cotizador'} data-config={config} aria-live="polite">
+          <noscript>Activá JavaScript para usar esta herramienta o escribinos por WhatsApp.</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{estudio
+  ? <script>import '../scripts/evaluador';</script>
+  : <script>import '../scripts/cotizador';</script>}

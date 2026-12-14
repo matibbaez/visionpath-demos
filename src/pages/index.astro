@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { prospectos } from '../data/prospectos';
+
+const TEMAS = {
+  editorial: { colores: ['#F7F5F0', '#0F172A', '#B45309', '#FFFFFF'], nombre: 'Editorial · papel, tinta y oro viejo', display: "'Instrument Serif', serif" },
+  obsidian: { colores: ['#0A0C10', '#11151F', '#D97706', '#ECEEF3'], nombre: 'Obsidian · carbón y cobre', display: "'Plus Jakarta Sans Variable', sans-serif" },
+} as const;
+---
+<Base title="VisionPath · Demos privadas" description="Tablero privado de demos de VisionPath." tema="editorial">
+  <main class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+    <header class="grid gap-6 border-b-2 border-rule pb-10 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <p class="text-sm text-muted">VisionPath, uso interno</p>
+        <h1 class="display mt-3 text-5xl sm:text-7xl">Demos para prospectos</h1>
+      </div>
+      <p class="text-sm leading-relaxed text-muted lg:col-span-4">Cada fila es una demo lista para compartir. Copiá el link y enviáselo al cliente. Este índice no se indexa en buscadores.</p>
+    </header>
+
+    <ul>
+      {prospectos.map((p) => {
+        const t = TEMAS[p.tema];
+        return (
+          <li class="grid gap-x-8 gap-y-4 border-b border-rule py-8 lg:grid-cols-12 lg:items-center">
+            <div class="flex h-14 w-full max-w-[9rem] border border-rule lg:col-span-2" aria-hidden="true" title={t.nombre}>
+              {t.colores.map((c, i) => <span class:list={[i === 0 ? 'w-[46%]' : 'flex-1']} style={`background:${c}`}></span>)}
+            </div>
+            <div class="lg:col-span-4">
+              <h2 class="display text-3xl">{p.nombre}</h2>
+              <p class="mt-1 text-sm text-muted">{p.rubro} en {p.zona}</p>
+            </div>
+            <dl class="text-sm lg:col-span-3">
+              <div class="flex gap-2"><dt class="text-muted">Herramienta:</dt><dd class="font-medium">{p.tipo === 'estudio' ? 'Pre-evaluador' : 'Cotizador'}</dd></div>
+              <div class="mt-1 flex gap-2"><dt class="text-muted">Tema:</dt><dd class="font-medium capitalize">{p.tema}</dd></div>
+              <div class="mt-1 flex gap-2"><dt class="text-muted">Ruta:</dt><dd><code class="text-[13px]">/demo/{p.slug}</code></dd></div>
+            </dl>
+            <div class="flex gap-3 lg:col-span-3 lg:justify-end">
+              <a href={`/demo/${p.slug}`} class="press bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition hover:opacity-90">Abrir demo</a>
+              <button type="button" data-copiar={`/demo/${p.slug}`} class="border border-rule px-5 py-2.5 text-sm font-semibold transition hover:bg-ink hover:text-bg">Copiar link</button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="mt-10 text-sm text-muted">Para sumar un prospecto, agregalo en <code>src/data/prospectos.ts</code>.</p>
+  </main>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const url = location.origin + b.dataset.copiar;
+        const prev = b.textContent;
+        try { await navigator.clipboard.writeText(url); b.textContent = 'Link copiado'; }
+        catch { window.prompt('Copiá el link:', url); }
+        setTimeout(() => (b.textContent = prev), 1600);
+      }),
+    );
+  </script>
+</Base>

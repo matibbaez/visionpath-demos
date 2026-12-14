@@ -1,0 +1,18 @@
+---
+import type { Prospecto } from '../data/prospectos';
+interface Props { p: Prospecto }
+const { p } = Astro.props;
+const ed = p.tema === 'editorial';
+---
+<div class:list={['text-[11px] sm:text-[12px]', ed ? 'bg-ink text-bg' : 'border-b border-line bg-surface text-muted']}>
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-2 sm:px-8">
+    <p class="min-w-0 leading-snug">
+      Vista previa conceptual diseñada por <strong class:list={['font-semibold', ed ? 'text-bg' : 'text-ink']}>VisionPath</strong>{" "}
+      para <strong class:list={['font-semibold', ed ? 'text-bg' : 'text-ink']}>{p.nombre}</strong><span class="hidden sm:inline"> · Muestra sin compromiso</span>
+    </p>
+    <a href="https://wearevisionpath.com" target="_blank" rel="noopener"
+      class:list={['shrink-0 border px-3 py-1 font-medium transition rounded-ctl', ed ? 'border-bg/40 hover:bg-bg hover:text-ink' : 'border-rule text-ink hover:border-accent hover:text-accent']}>
+      <span class="sm:hidden">VisionPath</span><span class="hidden sm:inline">wearevisionpath.com</span>
+    </a>
+  </div>
+</div>

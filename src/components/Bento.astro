@@ -1,0 +1,69 @@
+---
+import type { Prospecto } from '../data/prospectos';
+interface Props { p: Prospecto }
+const { p } = Astro.props;
+const ed = p.tema === 'editorial';
+const estudio = p.tipo === 'estudio';
+const titulo = estudio ? 'Qué resolvemos y cuánto suele tardar' : 'Qué cubre cada seguro y en cuánto tiempo lo tenés';
+const label = estudio ? 'Áreas de práctica' : 'Coberturas';
+const accion = estudio ? 'Evaluar este caso' : 'Cotizar este seguro';
+---
+<section id="areas" class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+  <div class:list={['grid gap-4 pb-10 lg:grid-cols-12', ed && 'border-t border-rule pt-5']} data-enter>
+    <p class="text-sm text-muted lg:col-span-3">{label}</p>
+    <div class="lg:col-span-9">
+      <h2 class="display max-w-3xl text-[clamp(2.2rem,4.4vw,3.6rem)]">{titulo}</h2>
+      <p class="mt-3 text-sm text-muted">Los tiempos son orientativos y dependen de cada caso.</p>
+    </div>
+  </div>
+
+  {ed ? (
+    <ul class="border-t-2 border-rule">
+      {p.areas.map((a) => (
+        <li class="grid gap-x-8 gap-y-5 border-b border-rule py-9 lg:grid-cols-12" data-enter>
+          <h3 class="display text-3xl sm:text-4xl lg:col-span-3">{a.titulo}</h3>
+          <div class="lg:col-span-4">
+            <p class="leading-relaxed">{a.resumen}</p>
+            <ul class="mt-4 divide-y divide-line border-y border-line text-[14px] text-muted">
+              {a.incluye.map((x) => <li class="py-2">{x}</li>)}
+            </ul>
+          </div>
+          <div class="text-[14px] lg:col-span-3 lg:col-start-8">
+            <p class="text-muted">Tiempos habituales</p>
+            {a.tiempo.split(' · ').map((t) => <p class="mt-1.5 font-medium">{t}</p>)}
+          </div>
+          <div class="lg:col-span-2 lg:text-right">
+            <button type="button" data-ref={a.ref} class="whitespace-nowrap text-sm font-semibold link-u text-left lg:text-right">{accion}</button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="grid border-l border-t border-rule md:grid-cols-2">
+      {p.areas.map((a) => (
+        <article data-enter class="group flex flex-col border-b border-r border-rule p-7 transition-colors hover:bg-surface sm:p-10">
+          <h3 class="display text-2xl sm:text-3xl">{a.titulo}</h3>
+          <p class="mt-4 max-w-md leading-relaxed text-muted">{a.resumen}</p>
+          <ul class="mt-7 divide-y divide-line border-y border-line text-[14px]">
+            {a.incluye.map((x) => <li class="py-2.5">{x}</li>)}
+          </ul>
+          <div class="mt-auto grid gap-5 pt-8 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div class="text-[14px]">
+              <p class="text-muted">Tiempos habituales</p>
+              {a.tiempo.split(' · ').map((t) => <p class="mt-1 font-medium">{t}</p>)}
+            </div>
+            <button type="button" data-ref={a.ref} class="border border-rule px-4 py-2.5 text-sm font-semibold transition rounded-ctl hover:border-accent hover:bg-accent hover:text-accent-ink">{accion}</button>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-ref]').forEach((b) =>
+    b.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('vp:seleccionar', { detail: b.dataset.ref }));
+      document.getElementById('herramienta')?.scrollIntoView({ behavior: 'smooth' });
+    }),
+  );
+</script>
