@@ -24,7 +24,7 @@ export function progreso(pasos: string[], actual: number): string {
 }
 
 export const chipCls = (sel: boolean) =>
-  `group w-full rounded-ctl border px-4 py-3.5 text-left transition ${
+  `group w-full rounded-ctl border px-4 py-3.5 text-left ${
     sel ? 'border-accent bg-soft ring-1 ring-accent' : 'border-line bg-surface hover:border-accent'
   }`;
 
@@ -34,3 +34,11 @@ export const btnGhost =
   'press inline-flex items-center justify-center gap-2 rounded-ctl border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent';
 export const inputCls =
   'w-full rounded-ctl border border-line bg-surface px-4 py-3 text-[15px] text-ink placeholder:text-muted/70 outline-none transition focus:border-accent focus:ring-1 focus:ring-accent';
+
+/** Cambio de paso: la vista actual sale en 140 ms y entra la siguiente. Sin movimiento si el usuario lo pidió. */
+export function pasar(root: HTMLElement, fn: () => void) {
+  const actual = root.querySelector<HTMLElement>('.rise');
+  if (!actual || matchMedia('(prefers-reduced-motion: reduce)').matches) return fn();
+  actual.classList.add('salida');
+  setTimeout(fn, 140);
+}

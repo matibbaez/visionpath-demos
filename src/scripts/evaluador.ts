@@ -1,5 +1,5 @@
 import { CASOS, CUANDO, DOCUMENTACION, evaluar, mensajeWhatsApp } from '../data/casos';
-import { esc, waUrl, progreso, chipCls, btnPrimary, btnGhost } from './ui';
+import { esc, waUrl, progreso, chipCls, btnPrimary, btnGhost, pasar } from './ui';
 
 interface Config { nombre: string; waBase: string; casos: string[] }
 
@@ -21,7 +21,7 @@ if (root) {
       return { q: '¿Qué tipo de caso es?', body: grid(cfg.casos.map((id) => opcion(id, CASOS[id].label, CASOS[id].hint, state.caso === id)).join('')) };
     if (state.paso === 1)
       return { q: '¿Cuándo ocurrió?', body: grid(CUANDO.map((c) => opcion(c.id, c.label, null, state.cuando === c.id)).join('')) };
-    return { q: '¿Tenés denuncia o documentación?', body: grid(DOCUMENTACION.map((d) => opcion(d.id, d.label, null, state.doc === d.id)).join(''), 'sm:grid-cols-1') };
+    return { q: '¿Tiene denuncia o documentación?', body: grid(DOCUMENTACION.map((d) => opcion(d.id, d.label, null, state.doc === d.id)).join(''), 'sm:grid-cols-1') };
   }
 
   function resultado() {
@@ -93,10 +93,10 @@ if (root) {
           o.setAttribute('aria-checked', String(on));
           o.className = chipCls(on);
         });
-        setTimeout(() => { state.paso++; render(); }, 150);
+        setTimeout(() => pasar(root!, () => { state.paso++; render(); }), 90);
       }),
     );
-    root!.querySelector('[data-atras]')?.addEventListener('click', () => { state.paso--; render(); });
+    root!.querySelector('[data-atras]')?.addEventListener('click', () => pasar(root!, () => { state.paso--; render(); }));
     root!.querySelector('[data-cambiar]')?.addEventListener('click', () => { state.paso = 0; state.pre = false; render(); });
   }
 

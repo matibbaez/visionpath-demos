@@ -4,22 +4,29 @@ import Cabecera from './Cabecera.astro';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const estudio = p.tipo === 'estudio';
+const REF: Record<string, string> = { Tránsito: 'transito', ART: 'art', Laboral: 'despido', Daños: 'danos', Sucesiones: 'sucesiones', Automotor: 'auto', Moto: 'moto', Comercios: 'comercio', Hogar: 'hogar' };
+const accion = estudio ? 'Evaluar este caso' : 'Cotizar este seguro';
 ---
-<section id="recorridos" class="border-y border-line bg-soft">
+<section id="recorridos" class="border-y border-rule bg-band">
   <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
     <Cabecera n="03" label={estudio ? 'Recorridos habituales' : 'Pedidos habituales'}
       titulo={estudio ? 'Así suelen avanzar los casos más comunes' : 'Así suelen avanzar los pedidos más comunes'}
       nota="Ejemplos de trámites típicos con su duración estimada. No son resultados de clientes." />
     <div class="mt-12 grid border-t border-rule md:grid-cols-3 md:divide-x md:divide-line">
-      {p.recorridos.map((r) => (
-        <article class="flex flex-col border-b border-line py-7 md:border-b-0 md:px-7 md:first:pl-0 md:last:pr-0">
-          <p class="text-sm text-muted">{r.rubro}</p>
-          <h3 class="display mt-3 text-2xl sm:text-3xl">{r.caso}</h3>
+      {p.recorridos.map((r, i) => {
+        const ref = REF[r.rubro];
+        const va = ref && p.herramienta.includes(ref);
+        return (
+        <article class="fila flex flex-col border-b border-line py-7 md:border-b-0 md:px-7 md:first:pl-0 md:last:pr-0" data-reveal>
+          <p class="text-sm text-muted"><span class="fila-n num">{String(i + 1).padStart(2, '0')} /</span> {r.rubro}</p>
+          <h3 class="fila-t display mt-3 text-2xl sm:text-3xl">{r.caso}</h3>
           <p class="mt-2 text-[15px] leading-snug text-muted">{r.tramite}</p>
           <p class="mt-auto pt-7 text-[13px] text-muted">Duración estimada</p>
           <p class="display text-2xl">{r.duracion}</p>
+          {va && <button type="button" data-ref={ref} class="fila-cta mt-5 text-left text-sm font-semibold">{accion} <span aria-hidden="true">→</span></button>}
         </article>
-      ))}
+        );
+      })}
     </div>
   </div>
 </section>

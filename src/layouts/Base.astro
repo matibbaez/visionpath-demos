@@ -26,5 +26,22 @@ const FONDO: Record<Identidad, string> = { juridico: '#F7F5F0', patrimonial: '#F
   </head>
   <body class="min-h-screen antialiased">
     <slot />
+    <script>
+      // Reveal editorial: opacidad + 10px, escalonado corto por hermano. Sin movimiento si el usuario lo pidió.
+      const els = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
+      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (quiet || !('IntersectionObserver' in window)) els.forEach((e) => e.classList.add('in'));
+      else {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+          { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
+        );
+        els.forEach((el) => {
+          const i = el.parentElement ? [...el.parentElement.children].filter((c) => (c as HTMLElement).hasAttribute('data-reveal')).indexOf(el) : 0;
+          el.style.setProperty('--d', Math.min(i, 4) * 70 + 'ms');
+          io.observe(el);
+        });
+      }
+    </script>
   </body>
 </html>

@@ -13,6 +13,7 @@ const links = [
 const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
 ---
 <header class="sticky top-0 z-40 border-b border-rule bg-bg">
+  <div id="lectura" class="absolute inset-x-0 -bottom-px h-0.5 bg-accent" aria-hidden="true"></div>
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
     <a href="#inicio" class="min-w-0">
       <span class="display block text-xl leading-tight sm:text-2xl">{p.nombre}</span>
@@ -24,3 +25,18 @@ const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
     <a href={wa} target="_blank" rel="noopener" class="press shrink-0 bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink transition hover:opacity-90">Escribir por WhatsApp</a>
   </div>
 </header>
+<script>
+  // Progreso de lectura: una sola escritura de transform por frame
+  const barra = document.getElementById('lectura');
+  if (barra) {
+    let raf = 0;
+    const pintar = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      barra.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0})`;
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(pintar); }, { passive: true });
+    addEventListener('resize', pintar);
+    pintar();
+  }
+</script>

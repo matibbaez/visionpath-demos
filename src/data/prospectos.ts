@@ -86,7 +86,7 @@ const AREAS_ESTUDIO: Record<string, AreaBase> = {
   },
   art: {
     titulo: 'Accidentes de Trabajo y ART',
-    resumen: 'Acompañamiento desde la denuncia hasta el cobro de la reparación que te corresponde.',
+    resumen: 'Acompañamiento desde la denuncia hasta el cobro de la reparación que le corresponde.',
     incluye: ['Denuncia y seguimiento del siniestro', 'Trámite ante Comisión Médica', 'Impugnación de rechazos y bajas de incapacidad', 'Reclamo judicial complementario'],
     tiempo: 'Comisión Médica: 2 a 6 meses · Vía judicial: 1 a 3 años',
   },
@@ -104,7 +104,7 @@ const AREAS_ESTUDIO: Record<string, AreaBase> = {
   },
   danos: {
     titulo: 'Daños y Perjuicios',
-    resumen: 'Reparación económica cuando un tercero te causó un daño y es responsable de repararlo.',
+    resumen: 'Reparación económica cuando un tercero le causó un daño y es responsable de repararlo.',
     incluye: ['Responsabilidad civil', 'Daños en consumo y contratos', 'Valuación del daño con peritos', 'Mediación previa'],
     tiempo: 'Mediación: 1 a 3 meses · Juicio: 2 a 4 años',
   },
@@ -119,19 +119,19 @@ const AREAS_ESTUDIO: Record<string, AreaBase> = {
 const AREAS_SEGUROS: Record<string, AreaBase> = {
   auto: {
     titulo: 'Seguros Automotor',
-    resumen: 'La cobertura justa para tu vehículo, comparada entre varias compañías.',
+    resumen: 'La cobertura justa para su vehículo, comparada entre varias compañías.',
     incluye: ['Responsabilidad civil y terceros completo', 'Todo riesgo con franquicia', 'Auxilio mecánico y cristales', 'Asistencia en el siniestro'],
     tiempo: 'Cotización en el día · Emisión en 24 a 48 h hábiles',
   },
   moto: {
     titulo: 'Seguros de Moto',
-    resumen: 'Cobertura para tu moto según cilindrada y uso, con las compañías que mejor la cubren.',
+    resumen: 'Cobertura para su moto según cilindrada y uso, con las compañías que mejor la cubren.',
     incluye: ['Responsabilidad civil', 'Terceros completo', 'Robo e incendio', 'Asistencia en el siniestro'],
     tiempo: 'Cotización en el día · Emisión en 24 a 48 h hábiles',
   },
   art: {
     titulo: 'ART y Accidentes Personales',
-    resumen: 'Protección para tu equipo y para vos: cumplimiento legal y tranquilidad ante imprevistos.',
+    resumen: 'Protección para su equipo y para usted: cumplimiento legal y tranquilidad ante imprevistos.',
     incluye: ['Alta y cambio de ART', 'Accidentes personales individuales', 'Cobertura para equipos de trabajo', 'Gestión de denuncias'],
     tiempo: 'Cotización en 24 h · Alta en 48 a 72 h hábiles',
   },
@@ -143,7 +143,7 @@ const AREAS_SEGUROS: Record<string, AreaBase> = {
   },
   comercio: {
     titulo: 'Comercios y PyMEs',
-    resumen: 'Un seguro armado a la medida de tu actividad: local, mercadería y responsabilidad civil.',
+    resumen: 'Un seguro armado a la medida de su actividad: local, mercadería y responsabilidad civil.',
     incluye: ['Incendio y robo', 'Seguro integral de comercio', 'Responsabilidad civil comercial', 'Cobertura de mercadería'],
     tiempo: 'Cotización en 24 a 48 h · Emisión en 48 h hábiles',
   },
@@ -206,7 +206,7 @@ function crear(s: Semilla): Prospecto {
     ? zona
       ? ['Su caso, con abogados de ', zona, ' que le explican cada paso.']
       : ['Su caso, con ', 'abogados', ' que le explican cada paso.']
-    : ['Seguros claros, ', 'cobertura real', zona ? ` y un asesor que te atiende en ${zona}.` : ' y un asesor que te acompaña.'];
+    : ['Seguros claros, ', 'cobertura real', zona ? ` y un asesor que lo atiende en ${zona}.` : ' y un asesor que lo acompaña.'];
   return {
     slug: s.slug,
     nombre: s.nombre,
@@ -292,7 +292,7 @@ export const prospectos: Prospecto[] = [
       },
       {
         titulo: 'ART y Enfermedades Profesionales',
-        resumen: 'Acompañamiento desde la denuncia hasta el cobro de la reparación que te corresponde.',
+        resumen: 'Acompañamiento desde la denuncia hasta el cobro de la reparación que le corresponde.',
         incluye: ['Denuncia y seguimiento del siniestro', 'Trámite ante Comisión Médica', 'Impugnación de rechazos y bajas de incapacidad', 'Reclamo judicial complementario'],
         tiempo: 'Comisión Médica: 2 a 6 meses · Vía judicial: 1 a 3 años',
         ref: 'art',
@@ -354,7 +354,7 @@ export const prospectos: Prospecto[] = [
       },
       {
         titulo: 'Reclamos ante ART',
-        resumen: 'Si la ART rechazó, demoró o minimizó tu caso, se revisa y se reclama lo que corresponde.',
+        resumen: 'Si la ART rechazó, demoró o minimizó su caso, se revisa y se reclama lo que corresponde.',
         incluye: ['Denuncia del siniestro', 'Comisión Médica jurisdiccional', 'Impugnación de dictámenes', 'Reclamo por incapacidad'],
         tiempo: 'Comisión Médica: 2 a 6 meses · Vía judicial: 1 a 3 años',
         ref: 'art',
@@ -368,7 +368,7 @@ export const prospectos: Prospecto[] = [
       },
       {
         titulo: 'Daños y Perjuicios',
-        resumen: 'Reparación económica cuando un tercero te causó un daño y es responsable de repararlo.',
+        resumen: 'Reparación económica cuando un tercero le causó un daño y es responsable de repararlo.',
         incluye: ['Mala praxis y responsabilidad civil', 'Daños en consumo y contratos', 'Valuación del daño con peritos', 'Mediación previa'],
         tiempo: 'Mediación: 1 a 3 meses · Juicio: 2 a 4 años',
         ref: 'danos',
@@ -397,9 +397,9 @@ export const prospectos: Prospecto[] = [
     resenas: 107,
     whatsapp: '5491150030995',
     eyebrow: 'Productor de seguros · Avellaneda',
-    titular: ['Seguros claros, ', 'cobertura real', ' y un asesor que te atiende en Avellaneda.'],
+    titular: ['Seguros claros, ', 'cobertura real', ' y un asesor que lo atiende en Avellaneda.'],
     bajada:
-      'Automotor y motos, ART y accidentes personales, hogar y consorcios, comercios y PyMEs. Comparamos compañías por vos, con 107 reseñas de 5 estrellas en Google.',
+      'Automotor y motos, ART y accidentes personales, hogar y consorcios, comercios y PyMEs. Comparamos compañías por usted, con 107 reseñas de 5 estrellas en Google.',
     direccion: 'Ing. Marconi 762, Avellaneda, Provincia de Buenos Aires',
     horarios: [
       { dia: 'Lunes a viernes', horas: '9:00 – 17:00' },
@@ -412,14 +412,14 @@ export const prospectos: Prospecto[] = [
     areas: [
       {
         titulo: 'Seguros Automotor y Motos',
-        resumen: 'La cobertura justa para tu vehículo, comparada entre varias compañías.',
+        resumen: 'La cobertura justa para su vehículo, comparada entre varias compañías.',
         incluye: ['Responsabilidad civil y terceros completo', 'Todo riesgo con franquicia', 'Auxilio mecánico y cristales', 'Asistencia en el siniestro'],
         tiempo: 'Cotización en el día · Emisión en 24 a 48 h hábiles',
         ref: 'auto',
       },
       {
         titulo: 'ART y Accidentes Personales',
-        resumen: 'Protección para tu equipo y para vos: cumplimiento legal y tranquilidad ante imprevistos.',
+        resumen: 'Protección para su equipo y para usted: cumplimiento legal y tranquilidad ante imprevistos.',
         incluye: ['Alta y cambio de ART', 'Accidentes personales individuales', 'Cobertura para equipos de trabajo', 'Gestión de denuncias'],
         tiempo: 'Cotización en 24 h · Alta en 48 a 72 h hábiles',
         ref: 'art',
@@ -433,7 +433,7 @@ export const prospectos: Prospecto[] = [
       },
       {
         titulo: 'Comercios y PyMEs',
-        resumen: 'Un seguro armado a la medida de tu actividad: local, mercadería y responsabilidad civil.',
+        resumen: 'Un seguro armado a la medida de su actividad: local, mercadería y responsabilidad civil.',
         incluye: ['Incendio y robo', 'Seguro integral de comercio', 'Responsabilidad civil comercial', 'Cobertura de mercadería'],
         tiempo: 'Cotización en 24 a 48 h · Emisión en 48 h hábiles',
         ref: 'comercio',

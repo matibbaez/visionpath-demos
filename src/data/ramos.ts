@@ -29,7 +29,7 @@ export const RAMOS: Record<string, Ramo> = {
       { id: 'vehiculo', label: 'Marca y modelo', tipo: 'text', placeholder: 'Ej: Volkswagen Gol Trend' },
       { id: 'anio', label: 'Año', tipo: 'select', opciones: anios },
       { id: 'uso', label: 'Uso', tipo: 'select', opciones: ['Particular', 'Laboral / comercial', 'Aplicaciones de transporte'] },
-      { id: 'cobertura', label: 'Cobertura que buscás', tipo: 'select', opciones: ['Responsabilidad civil', 'Terceros completo', 'Todo riesgo con franquicia', 'No sé, quiero que me asesoren'] },
+      { id: 'cobertura', label: 'Cobertura buscada', tipo: 'select', opciones: ['Responsabilidad civil', 'Terceros completo', 'Todo riesgo con franquicia', 'No sé, quiero que me asesoren'] },
     ],
   },
   moto: {
@@ -40,7 +40,7 @@ export const RAMOS: Record<string, Ramo> = {
       { id: 'vehiculo', label: 'Marca y modelo', tipo: 'text', placeholder: 'Ej: Honda Wave 110' },
       { id: 'anio', label: 'Año', tipo: 'select', opciones: anios },
       { id: 'cilindrada', label: 'Cilindrada', tipo: 'select', opciones: ['Hasta 110 cc', '111 a 250 cc', '251 a 500 cc', 'Más de 500 cc'] },
-      { id: 'cobertura', label: 'Cobertura que buscás', tipo: 'select', opciones: ['Responsabilidad civil', 'Terceros completo', 'Robo e incendio', 'No sé, quiero que me asesoren'] },
+      { id: 'cobertura', label: 'Cobertura buscada', tipo: 'select', opciones: ['Responsabilidad civil', 'Terceros completo', 'Robo e incendio', 'No sé, quiero que me asesoren'] },
     ],
   },
   comercio: {
@@ -50,7 +50,7 @@ export const RAMOS: Record<string, Ramo> = {
     campos: [
       { id: 'actividad', label: 'Actividad del comercio', tipo: 'text', placeholder: 'Ej: Kiosco, ferretería, consultorio' },
       { id: 'superficie', label: 'Superficie aproximada', tipo: 'select', opciones: ['Hasta 50 m²', '50 a 150 m²', '150 a 500 m²', 'Más de 500 m²'] },
-      { id: 'cobertura', label: 'Cobertura que buscás', tipo: 'select', opciones: ['Incendio y robo', 'Integral de comercio', 'Responsabilidad civil', 'No sé, quiero que me asesoren'] },
+      { id: 'cobertura', label: 'Cobertura buscada', tipo: 'select', opciones: ['Incendio y robo', 'Integral de comercio', 'Responsabilidad civil', 'No sé, quiero que me asesoren'] },
     ],
   },
   art: {
@@ -70,7 +70,7 @@ export const RAMOS: Record<string, Ramo> = {
     campos: [
       { id: 'tipo', label: 'Tipo de inmueble', tipo: 'select', opciones: ['Casa', 'Departamento', 'Consorcio / edificio'] },
       { id: 'ocupacion', label: 'Ocupación', tipo: 'select', opciones: ['Vivienda propia', 'Alquilada', 'Edificio con unidades'] },
-      { id: 'cobertura', label: 'Cobertura que buscás', tipo: 'select', opciones: ['Incendio', 'Integral (incendio, robo, cristales)', 'Consorcio completo', 'No sé, quiero que me asesoren'] },
+      { id: 'cobertura', label: 'Cobertura buscada', tipo: 'select', opciones: ['Incendio', 'Integral (incendio, robo, cristales)', 'Consorcio completo', 'No sé, quiero que me asesoren'] },
     ],
   },
 };

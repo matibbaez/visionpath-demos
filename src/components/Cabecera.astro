@@ -2,7 +2,7 @@
 interface Props { n: string; label: string; titulo: string; nota?: string }
 const { n, label, titulo, nota } = Astro.props;
 ---
-<header class="border-t border-rule pt-4">
+<header class="border-t border-rule pt-4" data-reveal>
   <p class="num text-sm text-muted">{n} / {label}</p>
   <h2 class="display mt-5 max-w-3xl text-[clamp(2rem,4vw,3.25rem)]">{titulo}</h2>
   {nota && <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">{nota}</p>}

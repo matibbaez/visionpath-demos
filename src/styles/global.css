@@ -4,6 +4,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-soft: var(--soft);
+  --color-band: var(--band);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -21,6 +22,7 @@
   --bg: #f7f5f0;
   --surface: #efece5;
   --soft: #efece5;
+  --band: #e8e3d8;
   --ink: #161618;
   --muted: #55555c;
   --line: #d5cfc4;
@@ -63,6 +65,7 @@
   --bg: #14171c;
   --surface: #1c2128;
   --soft: #181c22;
+  --band: #1a1f26;
   --ink: #eceef1;
   --muted: #98a1ad;
   --line: #2a313a;
@@ -85,32 +88,41 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webk
 ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Curvas: ease-out fuerte para UI y resorte (linear()) para el rebote al soltar */
-:root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
-}
+/* Una sola curva de UI: salida decidida, sin rebote. 180–260 ms. */
+:root { --ease-ui: cubic-bezier(0.22, 1, 0.36, 1); --ease-out: var(--ease-ui); }
 
-/* Feedback táctil: baja al instante al presionar y vuelve con resorte al soltar */
-button:not(:disabled), .press {
-  transition: transform 320ms var(--ease-spring), background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease;
-  touch-action: manipulation;
+/* Feedback táctil: baja al presionar (0.99) y vuelve limpio. Transiciones solo de propiedades concretas. */
+a, button, [role='radio'], input, select, textarea, summary {
+  transition-timing-function: var(--ease-ui);
+  transition-duration: 200ms;
 }
-button:not(:disabled):active, .press:active { transform: scale(0.97); transition-duration: 80ms, 160ms, 160ms, 160ms, 160ms; transition-timing-function: var(--ease-out); }
-[role='radio']:active { transform: scale(0.985); }
-[role='radio'][aria-checked='true'] { animation: pop 380ms var(--ease-spring); }
-@keyframes pop { from { transform: scale(0.975); } to { transform: none; } }
+button:not(:disabled), .press { touch-action: manipulation; }
+button:not(:disabled):active, .press:active, [role='radio']:active { transform: scale(0.99); transition-duration: 90ms; }
+[role='radio'] { transition-property: border-color, background-color, box-shadow, transform; }
+[role='radio'][aria-checked='true'] { transition-duration: 220ms; }
+
+/* Filas editoriales (Áreas, Recorridos): el título avanza, el índice toma el acento, el indicador aparece */
+.fila .fila-n { transition: color 200ms var(--ease-ui); }
+.fila .fila-t { transition: transform 240ms var(--ease-ui); }
+.fila .fila-cta { color: var(--muted); }
+.fila .fila-cta span { display: inline-block; transition: transform 220ms var(--ease-ui); }
+@media (hover: hover) and (pointer: fine) {
+  .fila:hover .fila-n, .fila:focus-within .fila-n { color: var(--accent); }
+  .fila:hover .fila-t, .fila:focus-within .fila-t { transform: translateX(0.375rem); }
+  .fila:hover .fila-cta, .fila:focus-within .fila-cta, .fila-cta:hover { color: var(--accent); }
+  .fila:hover .fila-cta span, .fila:focus-within .fila-cta span { transform: translateX(4px); }
+}
+.fila-cta:focus-visible { color: var(--accent); }
 
 /* Transición entre pasos: corta, interrumpible, sin bloquear la interacción */
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise 240ms var(--ease-out) both; }
+.rise { animation: rise 240ms var(--ease-ui) both; }
+.rise.salida { animation: none; opacity: 0; transform: translateY(-4px); transition: opacity 140ms var(--ease-ui), transform 140ms var(--ease-ui); }
 
 /* Entrada del hero: única secuencia al cargar */
 .hero-in > * { animation: rise 640ms var(--ease-out) both; }
 .hero-in > *:nth-child(2) { animation-delay: 70ms; }
 .hero-in > *:nth-child(3) { animation-delay: 140ms; }
-
-/* Entradas sutiles al hacer scroll: solo desplazamiento, el contenido siempre es visible */
 
 .map-frame { filter: var(--map-filter); }
 .num { font-variant-numeric: tabular-nums; }
@@ -120,8 +132,26 @@ button:not(:disabled):active, .press:active { transform: scale(0.97); transition
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .rise, .hero-in > * { animation: none; }
-  button:not(:disabled), .press { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
   button:not(:disabled):active, .press:active, [role='radio']:active { transform: none; }
-  [role='radio'][aria-checked='true'] { animation: none; }
 }
 
+
+/* Reveal editorial al scroll: opacidad + 10px, con escalonado corto. El contenido es visible sin JS. */
+.js [data-reveal] { opacity: 0; transform: translateY(10px); transition: opacity 520ms var(--ease-ui), transform 520ms var(--ease-ui); transition-delay: var(--d, 0ms); }
+.js [data-reveal].in { opacity: 1; transform: none; }
+
+/* Progreso de lectura: línea de 2px sobre el borde del header */
+#lectura { transform: scaleX(0); transform-origin: left; will-change: transform; }
+
+/* Grano de papel casi imperceptible, solo sobre fondos claros */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0.025; mix-blend-mode: multiply;
+  background-image: url(/grain.svg);
+}
+html[data-id="patrimonial-oscuro"] body::before { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .fila .fila-t, .fila .fila-cta span { transition: none; transform: none !important; }
+  .rise.salida { transition: none; }
+}

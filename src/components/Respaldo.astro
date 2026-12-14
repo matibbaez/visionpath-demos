@@ -12,7 +12,7 @@ const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
   {resenas && (
     <div id="reputacion" class="mb-20">
       <Cabecera n="04" label="Reputación en Google Maps" titulo={`${p.resenas} reseñas públicas, un promedio de ${p.rating!.toFixed(1)}`} />
-      <div class="mt-10 flex flex-wrap items-end gap-x-10 gap-y-6">
+      <div class="mt-10 flex flex-wrap items-end gap-x-10 gap-y-6" data-reveal>
         <p class="display num text-[clamp(4.5rem,12vw,8rem)] leading-none">{p.rating!.toFixed(1)}</p>
         <div class="pb-2">
           <p class="text-2xl text-accent" aria-label={`${p.rating!.toFixed(1)} de 5 estrellas`}>★★★★★</p>
@@ -24,8 +24,8 @@ const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
   )}
 
   <div id="contacto">
-    <Cabecera n={resenas ? '05' : '04'} label="Contacto" titulo={dir ? 'Dónde encontrarnos' : 'Escribanos y coordinamos una cita'} />
-    <div class:list={['mt-10 grid border-y border-line', dir ? 'md:grid-cols-3 md:divide-x md:divide-line' : 'md:grid-cols-2 md:divide-x md:divide-line']}>
+    <Cabecera n={resenas ? '05' : '04'} label="Contacto" titulo={dir ? 'Dónde encontrarnos' : 'Escríbanos y coordinamos una cita'} />
+    <div data-reveal class:list={['mt-10 grid border-y border-line', dir ? 'md:grid-cols-3 md:divide-x md:divide-line' : 'md:grid-cols-2 md:divide-x md:divide-line']}>
       {dir && (
         <div class="py-6 md:pr-6">
           <h3 class="text-sm text-muted">Dirección</h3>

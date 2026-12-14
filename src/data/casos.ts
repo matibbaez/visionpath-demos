@@ -49,7 +49,7 @@ export const CASOS: Record<string, CasoDef> = {
   enfermedad: {
     id: 'enfermedad',
     label: 'Enfermedad profesional',
-    hint: 'Dolencia vinculada a tus tareas o al ambiente laboral',
+    hint: 'Dolencia vinculada a sus tareas o al ambiente laboral',
     prescribe: true,
     plazo: 'El plazo se cuenta desde que la enfermedad se determina o se toma conocimiento de la incapacidad: conviene no esperar.',
     docs: [
@@ -94,7 +94,7 @@ export const CASOS: Record<string, CasoDef> = {
     label: 'Sucesión o familia',
     hint: 'Herencias, divorcios, alimentos, régimen de comunicación',
     prescribe: false,
-    plazo: 'No corre un plazo en tu contra de la misma forma, pero ordenar la documentación temprano evita demoras.',
+    plazo: 'No corre un plazo en su contra de la misma forma, pero ordenar la documentación temprano evita demoras.',
     docs: [
       'DNI de todas las partes involucradas',
       'Partidas de nacimiento, matrimonio y defunción',
@@ -132,7 +132,7 @@ export function evaluar(casoId: string, cuandoId: string, docId: string): Result
   const doc = DOCUMENTACION.find((d) => d.id === docId)!;
 
   let urgencia: Resultado['urgencia'] = 'baja';
-  let titulo = 'Tenés buen margen para armar el caso';
+  let titulo = 'Tiene buen margen para armar el caso';
   let detalle = 'Es el mejor momento para reunir pruebas con calma y definir la estrategia.';
 
   if (caso.prescribe) {
@@ -143,7 +143,7 @@ export function evaluar(casoId: string, cuandoId: string, docId: string): Result
     } else if (cuando.nivel === 2) {
       urgencia = 'alta';
       titulo = 'Conviene actuar en las próximas semanas';
-      detalle = 'Estás cerca del límite habitual. Cada semana cuenta para no perder el derecho a reclamar.';
+      detalle = 'Está cerca del límite habitual. Cada semana cuenta para no perder el derecho a reclamar.';
     } else if (cuando.nivel === 1) {
       urgencia = 'media';
       titulo = 'Buen momento para avanzar';
@@ -152,10 +152,10 @@ export function evaluar(casoId: string, cuandoId: string, docId: string): Result
   }
 
   const prioridad: string[] = [];
-  if (doc.nivel === 0) prioridad.push('Ya tenés la base documental: el estudio puede arrancar con la revisión de fondo.');
-  if (doc.nivel === 1) prioridad.push('Completá lo que falte; si no podés conseguir algo, el estudio sabe cómo pedirlo formalmente.');
-  if (doc.nivel === 2) prioridad.push('Empezás de cero y está bien: el primer paso es conseguir la denuncia y la documentación médica o laboral.');
-  if (urgencia === 'alta' && doc.nivel > 0) prioridad.push('Por el plazo, no esperes a tener todo: consultá primero y reuní la documentación en paralelo.');
+  if (doc.nivel === 0) prioridad.push('Ya tiene la base documental: el estudio puede arrancar con la revisión de fondo.');
+  if (doc.nivel === 1) prioridad.push('Complete lo que falte; si no puede conseguir algo, el estudio sabe cómo pedirlo formalmente.');
+  if (doc.nivel === 2) prioridad.push('Empieza de cero y está bien: el primer paso es conseguir la denuncia y la documentación médica o laboral.');
+  if (urgencia === 'alta' && doc.nivel > 0) prioridad.push('Por el plazo, no espere a tener todo: consulte primero y reúna la documentación en paralelo.');
 
   return { urgencia, titulo, detalle, plazo: caso.plazo, prioridad };
 }
