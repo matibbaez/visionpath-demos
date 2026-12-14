@@ -1,6 +1,6 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { mapsEmbed, mapsPerfil, waLink } from '../data/prospectos';
+import { mapsEmbed, mapsPerfil, waLink, ratingTxt, tieneResenas } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const ed = p.tema === 'editorial';
@@ -10,18 +10,31 @@ const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
   <div class:list={['grid gap-10 lg:grid-cols-12', ed && 'border-t border-rule pt-5']} data-enter>
     <p class="text-sm text-muted lg:col-span-3">Reputación en Google Maps</p>
     <div class="lg:col-span-9">
-      <div class="grid items-end gap-8 md:grid-cols-[auto_1fr]">
-        <p class="display text-[clamp(5rem,14vw,9rem)] leading-none">{p.rating.toFixed(1)}</p>
-        <div class="pb-2">
-          <p class="text-2xl text-accent" aria-label={`${p.rating.toFixed(1)} de 5 estrellas`}>★★★★★</p>
-          <p class="mt-1 text-lg">Puntaje de {p.resenas} reseñas públicas</p>
-          <p class="mt-2 max-w-md text-muted">Es el promedio real de la ficha en Google Maps. Las reseñas completas están en la fuente, sin filtros.</p>
+      {tieneResenas(p) ? (
+        <>
+          <div class="grid items-end gap-8 md:grid-cols-[auto_1fr]">
+            <p class="display text-[clamp(5rem,14vw,9rem)] leading-none">{ratingTxt(p)}</p>
+            <div class="pb-2">
+              <p class="text-2xl text-accent" aria-label={`${ratingTxt(p)} de 5 estrellas`}>★★★★★</p>
+              <p class="mt-1 text-lg">Puntaje de {p.resenas} reseñas públicas</p>
+              <p class="mt-2 max-w-md text-muted">Es el promedio real de la ficha en Google Maps. Las reseñas completas están en la fuente, sin filtros.</p>
+            </div>
+          </div>
+          <a href={mapsPerfil(p)} target="_blank" rel="noopener"
+            class="press mt-8 inline-flex border border-rule px-6 py-3.5 text-[15px] font-semibold transition rounded-ctl hover:border-accent hover:bg-accent hover:text-accent-ink">
+            Leer las {p.resenas} reseñas en Google
+          </a>
+        </>
+      ) : (
+        <div>
+          <p class="display text-3xl">Reseñas a confirmar</p>
+          <p class="mt-2 max-w-md text-muted">Todavía no relevamos la calificación de la ficha en Google Maps. Se completa antes de enviar la demo.</p>
+          <a href={mapsPerfil(p)} target="_blank" rel="noopener"
+            class="press mt-8 inline-flex border border-rule px-6 py-3.5 text-[15px] font-semibold transition rounded-ctl hover:border-accent hover:bg-accent hover:text-accent-ink">
+            Buscar en Google Maps
+          </a>
         </div>
-      </div>
-      <a href={mapsPerfil(p)} target="_blank" rel="noopener"
-        class="press mt-8 inline-flex border border-rule px-6 py-3.5 text-[15px] font-semibold transition rounded-ctl hover:border-accent hover:bg-accent hover:text-accent-ink">
-        Leer las {p.resenas} reseñas en Google
-      </a>
+      )}
     </div>
   </div>
 

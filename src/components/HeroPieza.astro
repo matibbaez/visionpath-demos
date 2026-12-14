@@ -1,12 +1,13 @@
 ---
 import type { Prospecto } from '../data/prospectos';
+import { ratingTxt } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const ed = p.tema === 'editorial';
 const estudio = p.tipo === 'estudio';
 const h = p.horarios[0];
 const filas: [string, string][] = [
-  [estudio ? 'Jurisdicción' : 'Zona de atención', p.zona],
+  [estudio ? 'Jurisdicción' : 'Zona de atención', p.zona || 'A confirmar'],
   [estudio ? 'Áreas' : 'Ramos', p.areas.map((a) => a.titulo).join(', ')],
   ...(p.matricula ? ([['Matrícula', p.matricula]] as [string, string][]) : []),
   ['Atención', `${h.dia}, ${h.horas}${p.horariosPendiente ? ' (a confirmar)' : ''}`],
@@ -31,10 +32,10 @@ const pasos = estudio
     <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.nombre + ' ' + p.zona)}`} target="_blank" rel="noopener"
       class="press flex items-center justify-between gap-4 border-t border-rule bg-soft px-6 py-4 transition-colors hover:bg-bg">
       <span>
-        <span class="display text-4xl leading-none">{p.rating.toFixed(1)}</span>
+        <span class="display text-4xl leading-none">{ratingTxt(p)}</span>
         <span class="ml-2 text-accent" aria-hidden="true">★★★★★</span>
       </span>
-      <span class="text-right text-[13px] leading-tight text-muted">{p.resenas} reseñas<br /><span class="link-u text-ink">en Google Maps</span></span>
+      <span class="text-right text-[13px] leading-tight text-muted">{p.resenas > 0 ? `${p.resenas} reseñas` : 'Reseñas a confirmar'}<br /><span class="link-u text-ink">en Google Maps</span></span>
     </a>
   </aside>
 ) : (
@@ -52,8 +53,8 @@ const pasos = estudio
       ))}
     </ul>
     <dl class="grid grid-cols-2 border-t border-rule text-[13px]">
-      <div class="border-b border-r border-line px-5 py-4"><dt class="text-muted">Calificación en Google</dt><dd class="display mt-1 text-3xl">{p.rating.toFixed(1)}</dd></div>
-      <div class="border-b border-line px-5 py-4"><dt class="text-muted">Reseñas</dt><dd class="display mt-1 text-3xl">{p.resenas}</dd></div>
+      <div class="border-b border-r border-line px-5 py-4"><dt class="text-muted">Calificación en Google</dt><dd class="display mt-1 text-3xl">{ratingTxt(p)}</dd></div>
+      <div class="border-b border-line px-5 py-4"><dt class="text-muted">Reseñas</dt><dd class="display mt-1 text-3xl">{p.resenas > 0 ? p.resenas : '—'}</dd></div>
       <div class="border-r border-line px-5 py-4"><dt class="text-muted">{estudio ? 'Áreas de práctica' : 'Ramos'}</dt><dd class="display mt-1 text-3xl">{p.areas.length}</dd></div>
       <div class="px-5 py-4"><dt class="text-muted">Tiempo habitual</dt><dd class="mt-1.5 font-medium leading-snug">{p.areas[0].tiempo.split(' · ')[0]}</dd></div>
     </dl>

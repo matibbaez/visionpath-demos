@@ -40,7 +40,9 @@ export interface Prospecto {
   rubro: string;
   zona: string;
   tema: Tema;
-  rating: number;
+  /** null = todavía no relevada en Google Maps (la UI muestra "a confirmar") */
+  rating: number | null;
+  /** 0 = todavía no relevadas */
   resenas: number;
   /** Número internacional sin +, ej. 5491122334455. Vacío = abre WhatsApp sin destinatario */
   whatsapp: string;
@@ -67,6 +69,199 @@ const HORARIO_ESTUDIO = [
   { dia: 'Lunes a viernes', horas: '9:00 – 18:00' },
   { dia: 'Sábados y domingos', horas: 'Cerrado' },
 ];
+
+/* ───────────── Generador para prospectos nuevos ─────────────
+ * Los 3 primeros (portillo-kus, herrera, roma-seguros) están escritos a mano abajo.
+ * Los demás se arman con estos catálogos a partir de datos mínimos de la planilla.
+ * Textos de áreas, recorridos y reseñas son genéricos/ilustrativos: ajustarlos por cliente.
+ */
+type AreaBase = Omit<Area, 'ref'>;
+
+const AREAS_ESTUDIO: Record<string, AreaBase> = {
+  transito: {
+    titulo: 'Accidentes de Tránsito',
+    resumen: 'Reclamo integral contra responsables y aseguradoras: daño físico, psicológico y material.',
+    incluye: ['Análisis de la causa penal y de la póliza', 'Reclamo de incapacidad, gastos y daño moral', 'Negociación con la aseguradora o juicio', 'Citación en garantía'],
+    tiempo: 'Acuerdo: 3 a 8 meses · Juicio: 2 a 4 años',
+  },
+  art: {
+    titulo: 'Accidentes de Trabajo y ART',
+    resumen: 'Acompañamiento desde la denuncia hasta el cobro de la reparación que te corresponde.',
+    incluye: ['Denuncia y seguimiento del siniestro', 'Trámite ante Comisión Médica', 'Impugnación de rechazos y bajas de incapacidad', 'Reclamo judicial complementario'],
+    tiempo: 'Comisión Médica: 2 a 6 meses · Vía judicial: 1 a 3 años',
+  },
+  enfermedad: {
+    titulo: 'Enfermedades Profesionales',
+    resumen: 'Reclamo cuando una dolencia tiene origen en el trabajo y la ART no la reconoce o la minimiza.',
+    incluye: ['Relevamiento de la historia laboral', 'Peritajes médicos', 'Trámite ante Comisión Médica', 'Reclamo judicial por incapacidad'],
+    tiempo: 'Comisión Médica: 2 a 6 meses · Vía judicial: 1 a 3 años',
+  },
+  despido: {
+    titulo: 'Derecho Laboral y Despidos',
+    resumen: 'Cálculo exacto de lo que se debe y reclamo con intimaciones y multas.',
+    incluye: ['Intercambio telegráfico', 'Liquidación de indemnización y multas', 'Conciliación obligatoria (SECLO)', 'Trabajo no registrado'],
+    tiempo: 'Conciliación: 30 a 60 días · Juicio: 2 a 3 años',
+  },
+  danos: {
+    titulo: 'Daños y Perjuicios',
+    resumen: 'Reparación económica cuando un tercero te causó un daño y es responsable de repararlo.',
+    incluye: ['Responsabilidad civil', 'Daños en consumo y contratos', 'Valuación del daño con peritos', 'Mediación previa'],
+    tiempo: 'Mediación: 1 a 3 meses · Juicio: 2 a 4 años',
+  },
+  sucesiones: {
+    titulo: 'Sucesiones y Familia',
+    resumen: 'Trámites que ordenan lo importante, con tiempos claros y un trato cuidado.',
+    incluye: ['Declaratoria de herederos y partición', 'Divorcios y convenios', 'Alimentos y régimen de comunicación', 'Acuerdos extrajudiciales'],
+    tiempo: 'Sucesión simple: 6 a 12 meses · Divorcio de común acuerdo: 2 a 4 meses',
+  },
+};
+
+const AREAS_SEGUROS: Record<string, AreaBase> = {
+  auto: {
+    titulo: 'Seguros Automotor',
+    resumen: 'La cobertura justa para tu vehículo, comparada entre varias compañías.',
+    incluye: ['Responsabilidad civil y terceros completo', 'Todo riesgo con franquicia', 'Auxilio mecánico y cristales', 'Asistencia en el siniestro'],
+    tiempo: 'Cotización en el día · Emisión en 24 a 48 h hábiles',
+  },
+  moto: {
+    titulo: 'Seguros de Moto',
+    resumen: 'Cobertura para tu moto según cilindrada y uso, con las compañías que mejor la cubren.',
+    incluye: ['Responsabilidad civil', 'Terceros completo', 'Robo e incendio', 'Asistencia en el siniestro'],
+    tiempo: 'Cotización en el día · Emisión en 24 a 48 h hábiles',
+  },
+  art: {
+    titulo: 'ART y Accidentes Personales',
+    resumen: 'Protección para tu equipo y para vos: cumplimiento legal y tranquilidad ante imprevistos.',
+    incluye: ['Alta y cambio de ART', 'Accidentes personales individuales', 'Cobertura para equipos de trabajo', 'Gestión de denuncias'],
+    tiempo: 'Cotización en 24 h · Alta en 48 a 72 h hábiles',
+  },
+  hogar: {
+    titulo: 'Hogar y Consorcios',
+    resumen: 'Cobertura para casas, departamentos y edificios, con asistencia ante emergencias.',
+    incluye: ['Incendio, robo y cristales', 'Responsabilidad civil', 'Consorcio completo', 'Asistencia de cerrajería y plomería'],
+    tiempo: 'Cotización en el día · Emisión en 24 a 48 h hábiles',
+  },
+  comercio: {
+    titulo: 'Comercios y PyMEs',
+    resumen: 'Un seguro armado a la medida de tu actividad: local, mercadería y responsabilidad civil.',
+    incluye: ['Incendio y robo', 'Seguro integral de comercio', 'Responsabilidad civil comercial', 'Cobertura de mercadería'],
+    tiempo: 'Cotización en 24 a 48 h · Emisión en 48 h hábiles',
+  },
+};
+
+const RECORRIDOS_BASE: Record<string, Recorrido> = {
+  transito: { rubro: 'Tránsito', caso: 'Choque con lesiones', tramite: 'Acuerdo con la aseguradora', duracion: '3 a 8 meses' },
+  art: { rubro: 'ART', caso: 'Accidente in itinere', tramite: 'Trámite en Comisión Médica', duracion: '2 a 6 meses' },
+  enfermedad: { rubro: 'ART', caso: 'Enfermedad profesional', tramite: 'Reclamo ante Comisión Médica', duracion: '2 a 6 meses' },
+  despido: { rubro: 'Laboral', caso: 'Despido sin causa', tramite: 'Liquidación integral y conciliación (SECLO)', duracion: '30 a 60 días' },
+  danos: { rubro: 'Daños', caso: 'Daño causado por un tercero', tramite: 'Mediación previa y reclamo', duracion: '1 a 3 meses' },
+  sucesiones: { rubro: 'Sucesiones', caso: 'Sucesión simple', tramite: 'Declaratoria de herederos', duracion: '6 a 12 meses' },
+  auto: { rubro: 'Automotor', caso: 'Auto particular', tramite: 'Cotización y póliza de terceros completo', duracion: '24 a 48 h hábiles' },
+  moto: { rubro: 'Moto', caso: 'Moto de uso diario', tramite: 'Cotización y póliza de terceros completo', duracion: '24 a 48 h hábiles' },
+  comercio: { rubro: 'Comercios', caso: 'Local nuevo', tramite: 'Seguro integral de comercio', duracion: '48 h hábiles' },
+  hogar: { rubro: 'Hogar', caso: 'Departamento propio', tramite: 'Seguro integral de hogar', duracion: '24 a 48 h hábiles' },
+};
+
+const RESENAS_ESTUDIO: Resena[] = [
+  { autor: 'Cliente de ejemplo', texto: 'Me explicaron cada paso del reclamo sin vueltas y siempre contestaron mis mensajes. Se nota la experiencia.', ilustrativa: true },
+  { autor: 'Cliente de ejemplo', texto: 'Llegué sin ningún papel y me ayudaron a ordenar todo. Muy profesionales y cercanos.', ilustrativa: true },
+  { autor: 'Cliente de ejemplo', texto: 'Atención rápida por WhatsApp y siempre con información concreta sobre mi expediente.', ilustrativa: true },
+];
+const RESENAS_SEGUROS: Resena[] = [
+  { autor: 'Cliente de ejemplo', texto: 'Me ahorraron plata comparando compañías y me explicaron qué cubría cada una. Atención de primera.', ilustrativa: true },
+  { autor: 'Cliente de ejemplo', texto: 'Tuve un siniestro y me acompañaron en todo el trámite. Eso es lo que hace la diferencia.', ilustrativa: true },
+  { autor: 'Cliente de ejemplo', texto: 'Cotizaron en el día y sin papeleo de más. Súper recomendable.', ilustrativa: true },
+];
+
+interface Semilla {
+  slug: string;
+  nombre: string;
+  tipo: Tipo;
+  zona: string;
+  direccion: string;
+  whatsapp: string;
+  rating: number | null;
+  resenas: number;
+  tema: Tema;
+  /** ids de CASOS / RAMOS. Si se omite, se usa un set genérico (ver DEFAULT_*) */
+  refs?: string[];
+}
+
+const DEFAULT_REFS: Record<Tipo, string[]> = {
+  estudio: ['transito', 'art', 'despido', 'danos'],
+  seguros: ['auto', 'hogar', 'comercio', 'art'],
+};
+
+function crear(s: Semilla): Prospecto {
+  const estudio = s.tipo === 'estudio';
+  const refs = s.refs?.length ? s.refs : DEFAULT_REFS[s.tipo];
+  const catalogo = estudio ? AREAS_ESTUDIO : AREAS_SEGUROS;
+  const areas: Area[] = refs.map((ref) => ({ ...catalogo[ref], ref }));
+  const rubro = estudio ? 'Estudio jurídico' : 'Productor de seguros';
+  const zona = s.zona;
+  const lista = areas.map((a) => a.titulo.toLowerCase()).join(', ');
+  const reputacion =
+    s.rating !== null && s.resenas > 0 ? ` ${s.resenas} reseñas en Google con ${s.rating.toFixed(1)} de calificación.` : '';
+  const titular: [string, string, string] = estudio
+    ? zona
+      ? ['Su caso, con abogados de ', zona, ' que le explican cada paso.']
+      : ['Su caso, con ', 'abogados', ' que le explican cada paso.']
+    : ['Seguros claros, ', 'cobertura real', zona ? ` y un asesor que te atiende en ${zona}.` : ' y un asesor que te acompaña.'];
+  return {
+    slug: s.slug,
+    nombre: s.nombre,
+    tipo: s.tipo,
+    rubro,
+    zona,
+    tema: s.tema,
+    rating: s.rating,
+    resenas: s.resenas,
+    whatsapp: s.whatsapp,
+    eyebrow: zona ? `${rubro} · ${zona}` : rubro,
+    titular,
+    bajada: `${estudio ? 'Orientación en' : 'Cotizamos y comparamos:'} ${lista}.${reputacion}`,
+    direccion: s.direccion ? (zona ? `${s.direccion}, ${zona}` : s.direccion) : 'Dato a completar con el cliente',
+    direccionPendiente: !s.direccion || undefined,
+    horarios: estudio ? HORARIO_ESTUDIO : HORARIO_SEGUROS,
+    horariosPendiente: true,
+    mapaQuery: s.direccion ? `${s.direccion}, ${zona}, Argentina` : `${s.nombre} ${zona}`.trim(),
+    areas,
+    herramienta: refs,
+    recorridos: refs.slice(0, 3).map((r) => RECORRIDOS_BASE[r]),
+    resenasDestacadas: estudio ? RESENAS_ESTUDIO : RESENAS_SEGUROS,
+  };
+}
+
+const HORARIO_SEGUROS = [
+  { dia: 'Lunes a viernes', horas: '9:00 – 17:00' },
+  { dia: 'Sábados y domingos', horas: 'Cerrado' },
+];
+
+// Fuente: planillas de VisionPath – Prospectos (14/12/2026).
+// El WhatsApp se armó con el teléfono de la planilla: confirmar que sea celular antes de enviar la demo.
+const semillas: Semilla[] = [
+  { slug: 'daiana-moreno', nombre: 'Estudio Jurídico Daiana Moreno & Asociados', tipo: 'estudio', zona: 'Quilmes', direccion: 'Av. Carlos Pellegrini 642', whatsapp: '5491128769633', rating: null /* no anotada en la planilla */, resenas: 443, tema: 'obsidian', refs: ['art', 'transito', 'despido'] },
+  // OJO: el WhatsApp no coincide con el teléfono de la planilla (4590-9504). Verificar.
+  { slug: 'berraondo-galarza', nombre: 'Estudio Jurídico Berraondo & Galarza', tipo: 'estudio', zona: 'CABA, Microcentro', direccion: 'Paraná 489', whatsapp: '5491168981241', rating: 5.0, resenas: 224, tema: 'editorial', refs: ['despido', 'art', 'enfermedad'] },
+  // Sin especialidades en la planilla: áreas genéricas.
+  { slug: 'bisso', nombre: 'Abogados Bisso', tipo: 'estudio', zona: 'Lanús', direccion: 'Basavilbaso 1914', whatsapp: '5491153799511', rating: 4.9, resenas: 181, tema: 'obsidian' },
+  // Fundado en 1959, más de 20 profesionales (dato no mostrado en la demo).
+  { slug: 'betti', nombre: 'Estudio Betti', tipo: 'estudio', zona: 'Quilmes', direccion: 'Alem 415', whatsapp: '5491141902106', rating: 4.6, resenas: 135, tema: 'editorial', refs: ['despido', 'art'] },
+  // Especialidad tomada del nombre; comparte número con Abogadas de Familia Rey.
+  { slug: 'laborales-del-sur', nombre: 'Abogados Laborales del Sur', tipo: 'estudio', zona: 'Lanús', direccion: 'E. Del Valle Iberlucea 2983', whatsapp: '5491121834954', rating: 4.9, resenas: 125, tema: 'obsidian', refs: ['despido', 'art'] },
+  // Sin dirección ni ramos en la planilla; su web gruporobledo.ar estaba caída el 14/12.
+  { slug: 'grupo-robledo', nombre: 'Grupo Robledo - Productor de Seguros', tipo: 'seguros', zona: 'Lomas de Zamora', direccion: '', whatsapp: '5491141815022', rating: 5.0, resenas: 19, tema: 'obsidian' },
+  // En Maps figura como Federación Patronal Seguros Quilmes.
+  { slug: 'schiavi', nombre: 'Seguros Schiavi', tipo: 'seguros', zona: 'Quilmes', direccion: 'Lavalle 230', whatsapp: '5491158065447', rating: 5.0, resenas: 53, tema: 'editorial' },
+  { slug: 'manzolillo', nombre: 'Mandataria del Automotor y Productora de Seguros Paola Manzolillo', tipo: 'seguros', zona: 'Lomas de Zamora', direccion: 'Loria 576', whatsapp: '5491171681412', rating: 4.9, resenas: 243, tema: 'obsidian', refs: ['auto', 'moto'] },
+  { slug: 'blanco-seguros', nombre: 'Gastón Blanco Productor Asesor de Seguros', tipo: 'seguros', zona: 'Quilmes', direccion: 'Lavalle 865', whatsapp: '5491140761006', rating: 5.0, resenas: 22, tema: 'editorial' },
+  { slug: 'arrua-seguros', nombre: 'Productora de Seguros Verónica A. Arrúa', tipo: 'seguros', zona: 'Lomas de Zamora', direccion: 'Laprida 1691', whatsapp: '5491142830804', rating: 4.9, resenas: 11, tema: 'editorial' },
+  // Sumado el 14/12: falta zona, dirección, calificación y reseñas.
+  { slug: 'bas-abogadas', nombre: 'Bas Abogadas', tipo: 'estudio', zona: '', direccion: '', whatsapp: '5491131890646', rating: null, resenas: 0, tema: 'obsidian' },
+  // Sumado el 14/12: nombre a confirmar, sin contacto ni datos todavía.
+  { slug: 'san-carlos', nombre: 'Organización San Carlos', tipo: 'seguros', zona: '', direccion: '', whatsapp: '', rating: null, resenas: 0, tema: 'editorial' },
+];
+const nuevos: Prospecto[] = semillas.map(crear);
 
 export const prospectos: Prospecto[] = [
   {
@@ -257,6 +452,8 @@ export const prospectos: Prospecto[] = [
       { autor: 'Cliente de ejemplo', texto: 'Aseguré mi comercio en un día y sin papeleo de más. Súper recomendable.', ilustrativa: true },
     ],
   },
+
+  ...nuevos,
 ];
 
 export const getProspecto = (slug: string) => prospectos.find((p) => p.slug === slug);
@@ -264,6 +461,11 @@ export const getProspecto = (slug: string) => prospectos.find((p) => p.slug === 
 export const waBase = (p: Prospecto) => `https://wa.me/${p.whatsapp}`;
 export const waLink = (p: Prospecto, texto: string) => `${waBase(p)}?text=${encodeURIComponent(texto)}`;
 export const mapsPerfil = (p: Prospecto) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.nombre + ' ' + p.zona)}`;
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.nombre} ${p.zona}`.trim())}`;
+/** Puntaje listo para mostrar: "—" si todavía no se relevó */
+export const ratingTxt = (p: Prospecto) => (p.rating === null ? '—' : p.rating.toFixed(1));
+export const tieneResenas = (p: Prospecto) => p.rating !== null && p.resenas > 0;
+/** "Estudio jurídico en Quilmes" o solo el rubro si falta la zona */
+export const rubroZona = (p: Prospecto) => (p.zona ? `${p.rubro} en ${p.zona}` : p.rubro);
 export const mapsEmbed = (p: Prospecto) =>
   `https://www.google.com/maps?q=${encodeURIComponent(p.mapaQuery)}&z=15&output=embed`;

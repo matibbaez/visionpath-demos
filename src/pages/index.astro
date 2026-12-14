@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { prospectos } from '../data/prospectos';
+import { prospectos, rubroZona } from '../data/prospectos';
 
 const TEMAS = {
   editorial: { colores: ['#F7F5F0', '#0F172A', '#B45309', '#FFFFFF'], nombre: 'Editorial · papel, tinta y oro viejo', display: "'Instrument Serif', serif" },
@@ -27,7 +27,7 @@ const TEMAS = {
             </div>
             <div class="lg:col-span-4">
               <h2 class="display text-3xl">{p.nombre}</h2>
-              <p class="mt-1 text-sm text-muted">{p.rubro} en {p.zona}</p>
+              <p class="mt-1 text-sm text-muted">{rubroZona(p)}</p>
             </div>
             <dl class="text-sm lg:col-span-3">
               <div class="flex gap-2"><dt class="text-muted">Herramienta:</dt><dd class="font-medium">{p.tipo === 'estudio' ? 'Pre-evaluador' : 'Cotizador'}</dd></div>

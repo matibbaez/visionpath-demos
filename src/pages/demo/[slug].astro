@@ -8,14 +8,14 @@ import Bento from '../../components/Bento.astro';
 import Recorridos from '../../components/Recorridos.astro';
 import Respaldo from '../../components/Respaldo.astro';
 import Footer from '../../components/Footer.astro';
-import { prospectos, type Prospecto } from '../../data/prospectos';
+import { prospectos, rubroZona, type Prospecto } from '../../data/prospectos';
 
 export function getStaticPaths() {
   return prospectos.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props as { p: Prospecto };
 ---
-<Base title={`${p.nombre} · Vista previa por VisionPath`} description={`Vista previa conceptual para ${p.nombre}, ${p.rubro.toLowerCase()} en ${p.zona}.`} tema={p.tema}>
+<Base title={`${p.nombre} · Vista previa por VisionPath`} description={`Vista previa conceptual para ${p.nombre}, ${rubroZona(p).toLowerCase()}.`} tema={p.tema}>
   <DemoBar p={p} />
   <Header p={p} />
   <main>

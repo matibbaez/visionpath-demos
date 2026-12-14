@@ -1,6 +1,6 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { waLink, mapsPerfil } from '../data/prospectos';
+import { waLink, mapsPerfil, ratingTxt, tieneResenas } from '../data/prospectos';
 import HeroPieza from './HeroPieza.astro';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
@@ -10,9 +10,9 @@ const cta1 = estudio ? 'Evaluar mi caso ahora' : 'Cotizar mi seguro ahora';
 const titular = p.titular.join('');
 const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
 const strip = [
-  { k: 'Calificación en Google', v: p.rating.toFixed(1), s: 'sobre 5 estrellas' },
-  { k: 'Reseñas', v: String(p.resenas), s: 'públicas en Google Maps', href: mapsPerfil(p) },
-  { k: estudio ? 'Jurisdicción' : 'Zona de atención', v: p.zona, s: p.rubro, text: true },
+  { k: 'Calificación en Google', v: ratingTxt(p), s: p.rating === null ? 'a confirmar' : 'sobre 5 estrellas' },
+  { k: 'Reseñas', v: p.resenas > 0 ? String(p.resenas) : '—', s: p.resenas > 0 ? 'públicas en Google Maps' : 'a confirmar', href: p.resenas > 0 ? mapsPerfil(p) : undefined },
+  { k: estudio ? 'Jurisdicción' : 'Zona de atención', v: p.zona || 'A confirmar', s: p.rubro, text: true },
   { k: estudio ? 'Áreas de práctica' : 'Ramos', v: String(p.areas.length), s: p.areas.map((a) => a.titulo).slice(0, 2).join(', ') },
 ];
 const btnP = 'press w-full sm:w-auto inline-flex items-center justify-center bg-accent px-7 py-4 text-[15px] font-semibold text-accent-ink transition hover:opacity-90 rounded-ctl';
