@@ -335,7 +335,7 @@ export const prospectos: Prospecto[] = [
     tema: 'obsidian',
     rating: 5.0,
     resenas: 246,
-    whatsapp: '',
+    whatsapp: '5491162385183',
     eyebrow: 'Estudio jurídico · Lomas de Zamora, Zona Sur',
     titular: ['Abogados en Lomas de Zamora para ', 'accidentes', ' y reclamos laborales en Zona Sur.'],
     bajada:
@@ -397,7 +397,7 @@ export const prospectos: Prospecto[] = [
     tema: 'editorial',
     rating: 5.0,
     resenas: 107,
-    whatsapp: '',
+    whatsapp: '5491150030995',
     eyebrow: 'Productor de seguros · Avellaneda',
     titular: ['Seguros claros, ', 'cobertura real', ' y un asesor que te atiende en Avellaneda.'],
     bajada:
