@@ -1,0 +1,42 @@
+---
+import type { Prospecto } from '../data/prospectos';
+import Cabecera from './Cabecera.astro';
+interface Props { p: Prospecto }
+const { p } = Astro.props;
+const estudio = p.tipo === 'estudio';
+const accion = estudio ? 'Evaluar este caso' : 'Cotizar este seguro';
+---
+<section id="areas" class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+  <Cabecera n="02" label={estudio ? 'Áreas de práctica' : 'Coberturas'}
+    titulo={estudio ? 'Qué resolvemos y cuánto suele tardar' : 'Qué cubre cada seguro y en cuánto tiempo lo tenés'}
+    nota="Los tiempos son orientativos y dependen de cada caso." />
+  <ol class="mt-12 border-t border-rule">
+    {p.areas.map((a, i) => (
+      <li class="grid gap-x-8 gap-y-5 border-b border-line py-9 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <p class="num text-sm text-muted">{String(i + 1).padStart(2, '0')} /</p>
+          <h3 class="display mt-2 text-3xl">{a.titulo}</h3>
+        </div>
+        <div class="lg:col-span-4">
+          <p class="leading-relaxed">{a.resumen}</p>
+          <ul class="mt-4 divide-y divide-line border-y border-line text-[14px] text-muted">
+            {a.incluye.map((x) => <li class="py-2">{x}</li>)}
+          </ul>
+        </div>
+        <div class="text-[14px] lg:col-span-3 lg:col-start-10">
+          <p class="text-muted">Tiempos habituales</p>
+          {a.tiempo.split(' · ').map((t) => <p class="mt-1.5 font-medium">{t}</p>)}
+          <button type="button" data-ref={a.ref} class="mt-5 text-left text-sm font-semibold link-u">{accion}</button>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-ref]').forEach((b) =>
+    b.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('vp:seleccionar', { detail: b.dataset.ref }));
+      document.getElementById('herramienta')?.scrollIntoView({ behavior: 'smooth' });
+    }),
+  );
+</script>

@@ -1,39 +1,26 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { waLink } from '../data/prospectos';
+import { waLink, rubroZona, tieneResenas } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
-const ed = p.tema === 'editorial';
 const estudio = p.tipo === 'estudio';
 const links = [
   ['#herramienta', estudio ? 'Evaluar mi caso' : 'Cotizar'],
   ['#areas', estudio ? 'Áreas de práctica' : 'Coberturas'],
-  ['#reputacion', 'Reputación'],
-  ['#ubicacion', 'Contacto'],
+  ...(tieneResenas(p) ? [['#reputacion', 'Reputación']] : []),
+  ['#contacto', 'Contacto'],
 ];
 const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
 ---
-{ed ? (
-  <header class="border-b border-rule">
-    <div class="mx-auto max-w-6xl px-5 pt-8 text-center sm:px-8">
-      <a href="#inicio" class="display block text-4xl sm:text-5xl">{p.nombre}</a>
-      <p class="mt-2 font-[family-name:var(--f-display)] text-lg italic text-muted">{p.rubro} en {p.zona}</p>
-    </div>
-    <div class="mx-auto mt-6 max-w-6xl px-5 sm:px-8">
-      <nav class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-line py-3.5 text-sm" aria-label="Secciones">
-        {links.map(([h, l]) => <a class="text-muted transition hover:text-accent" href={h}>{l}</a>)}
-        <a class="font-semibold text-ink link-u" href={wa} target="_blank" rel="noopener">Escribir por WhatsApp</a>
-      </nav>
-    </div>
-  </header>
-) : (
-  <header class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-3.5 sm:px-8">
-      <a href="#inicio" class="display text-[15px] leading-tight sm:text-lg" style="letter-spacing:-0.02em">{p.nombre}</a>
-      <nav class="hidden items-center gap-7 whitespace-nowrap text-sm text-muted lg:flex" aria-label="Secciones">
-        {links.map(([h, l]) => <a class="transition hover:text-ink" href={h}>{l}</a>)}
-      </nav>
-      <a href={wa} target="_blank" rel="noopener" class="press rounded-ctl bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:opacity-90">WhatsApp</a>
-    </div>
-  </header>
-)}
+<header class="sticky top-0 z-40 border-b border-rule bg-bg">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
+    <a href="#inicio" class="min-w-0">
+      <span class="display block text-xl leading-tight sm:text-2xl">{p.nombre}</span>
+      <span class="mt-0.5 block text-[13px] text-muted">{rubroZona(p)}</span>
+    </a>
+    <nav class="hidden items-center gap-7 whitespace-nowrap text-sm text-muted lg:flex" aria-label="Secciones">
+      {links.map(([h, l]) => <a class="transition hover:text-ink" href={h}>{l}</a>)}
+    </nav>
+    <a href={wa} target="_blank" rel="noopener" class="press shrink-0 bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink transition hover:opacity-90">Escribir por WhatsApp</a>
+  </div>
+</header>

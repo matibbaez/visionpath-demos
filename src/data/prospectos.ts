@@ -220,8 +220,7 @@ function crear(s: Semilla): Prospecto {
     eyebrow: zona ? `${rubro} · ${zona}` : rubro,
     titular,
     bajada: `${estudio ? 'Orientación en' : 'Cotizamos y comparamos:'} ${lista}.${reputacion}`,
-    direccion: s.direccion ? (zona ? `${s.direccion}, ${zona}` : s.direccion) : 'Dato a completar con el cliente',
-    direccionPendiente: !s.direccion || undefined,
+    direccion: s.direccion ? (zona ? `${s.direccion}, ${zona}` : s.direccion) : '',
     horarios: estudio ? HORARIO_ESTUDIO : HORARIO_SEGUROS,
     horariosPendiente: true,
     mapaQuery: s.direccion ? `${s.direccion}, ${zona}, Argentina` : `${s.nombre} ${zona}`.trim(),
@@ -462,9 +461,14 @@ export const waBase = (p: Prospecto) => `https://wa.me/${p.whatsapp}`;
 export const waLink = (p: Prospecto, texto: string) => `${waBase(p)}?text=${encodeURIComponent(texto)}`;
 export const mapsPerfil = (p: Prospecto) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.nombre} ${p.zona}`.trim())}`;
-/** Puntaje listo para mostrar: "—" si todavía no se relevó */
-export const ratingTxt = (p: Prospecto) => (p.rating === null ? '—' : p.rating.toFixed(1));
+/** Hay puntaje y reseñas relevadas: si no, la UI oculta todo lo de Google */
 export const tieneResenas = (p: Prospecto) => p.rating !== null && p.resenas > 0;
+/** Con dirección real se muestra mapa; sin ella, solo contacto directo */
+export const tieneDireccion = (p: Prospecto) => p.direccion.trim() !== '';
+/** Estudios: editorial jurídica. Seguros: patrimonial, claro u oscuro según `tema`. */
+export type Identidad = 'juridico' | 'patrimonial' | 'patrimonial-oscuro';
+export const identidad = (p: Prospecto): Identidad =>
+  p.tipo === 'estudio' ? 'juridico' : p.tema === 'obsidian' ? 'patrimonial-oscuro' : 'patrimonial';
 /** "Estudio jurídico en Quilmes" o solo el rubro si falta la zona */
 export const rubroZona = (p: Prospecto) => (p.zona ? `${p.rubro} en ${p.zona}` : p.rubro);
 export const mapsEmbed = (p: Prospecto) =>

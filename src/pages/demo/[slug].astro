@@ -4,24 +4,24 @@ import DemoBar from '../../components/DemoBar.astro';
 import Header from '../../components/Header.astro';
 import Hero from '../../components/Hero.astro';
 import Herramienta from '../../components/Herramienta.astro';
-import Bento from '../../components/Bento.astro';
+import Areas from '../../components/Areas.astro';
 import Recorridos from '../../components/Recorridos.astro';
 import Respaldo from '../../components/Respaldo.astro';
 import Footer from '../../components/Footer.astro';
-import { prospectos, rubroZona, type Prospecto } from '../../data/prospectos';
+import { prospectos, rubroZona, identidad, type Prospecto } from '../../data/prospectos';
 
 export function getStaticPaths() {
   return prospectos.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props as { p: Prospecto };
 ---
-<Base title={`${p.nombre} · Vista previa por VisionPath`} description={`Vista previa conceptual para ${p.nombre}, ${rubroZona(p).toLowerCase()}.`} tema={p.tema}>
+<Base title={`${p.nombre} · Vista previa por VisionPath`} description={`Vista previa conceptual para ${p.nombre}, ${rubroZona(p).toLowerCase()}.`} identidad={identidad(p)}>
   <DemoBar p={p} />
   <Header p={p} />
   <main>
     <Hero p={p} />
     <Herramienta p={p} />
-    <Bento p={p} />
+    <Areas p={p} />
     <Recorridos p={p} />
     <Respaldo p={p} />
   </main>

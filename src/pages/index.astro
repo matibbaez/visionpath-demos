@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { prospectos, rubroZona } from '../data/prospectos';
+import { prospectos, rubroZona, identidad } from '../data/prospectos';
 
-const TEMAS = {
-  editorial: { colores: ['#F7F5F0', '#0F172A', '#B45309', '#FFFFFF'], nombre: 'Editorial · papel, tinta y oro viejo', display: "'Instrument Serif', serif" },
-  obsidian: { colores: ['#0A0C10', '#11151F', '#D97706', '#ECEEF3'], nombre: 'Obsidian · carbón y cobre', display: "'Plus Jakarta Sans Variable', sans-serif" },
+const IDENTIDADES = {
+  juridico: { colores: ['#F7F5F0', '#EFECE5', '#161618', '#1B365D'], nombre: 'Editorial jurídica · marfil, tinta y azul marino' },
+  patrimonial: { colores: ['#F8F9FA', '#EEF0F2', '#14171C', '#14532D'], nombre: 'Patrimonial claro · blanco piedra y verde bosque' },
+  'patrimonial-oscuro': { colores: ['#14171C', '#181C22', '#ECEEF1', '#5AA6B8'], nombre: 'Patrimonial oscuro · pizarra y azul petróleo' },
 } as const;
 ---
-<Base title="VisionPath · Demos privadas" description="Tablero privado de demos de VisionPath." tema="editorial">
+<Base title="VisionPath · Demos privadas" description="Tablero privado de demos de VisionPath." identidad="juridico">
   <main class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
     <header class="grid gap-6 border-b-2 border-rule pb-10 lg:grid-cols-12 lg:items-end">
       <div class="lg:col-span-8">
@@ -19,11 +20,11 @@ const TEMAS = {
 
     <ul>
       {prospectos.map((p) => {
-        const t = TEMAS[p.tema];
+        const t = IDENTIDADES[identidad(p)];
         return (
           <li class="grid gap-x-8 gap-y-4 border-b border-rule py-8 lg:grid-cols-12 lg:items-center">
-            <div class="flex h-14 w-full max-w-[9rem] border border-rule lg:col-span-2" aria-hidden="true" title={t.nombre}>
-              {t.colores.map((c, i) => <span class:list={[i === 0 ? 'w-[46%]' : 'flex-1']} style={`background:${c}`}></span>)}
+            <div class="flex h-14 w-full max-w-[9rem] border border-line lg:col-span-2" aria-hidden="true" title={t.nombre}>
+              {t.colores.map((c) => <span class="flex-1" style={`background:${c}`}></span>)}
             </div>
             <div class="lg:col-span-4">
               <h2 class="display text-3xl">{p.nombre}</h2>
@@ -31,7 +32,7 @@ const TEMAS = {
             </div>
             <dl class="text-sm lg:col-span-3">
               <div class="flex gap-2"><dt class="text-muted">Herramienta:</dt><dd class="font-medium">{p.tipo === 'estudio' ? 'Pre-evaluador' : 'Cotizador'}</dd></div>
-              <div class="mt-1 flex gap-2"><dt class="text-muted">Tema:</dt><dd class="font-medium capitalize">{p.tema}</dd></div>
+              <div class="mt-1 flex gap-2"><dt class="text-muted">Identidad:</dt><dd class="font-medium">{t.nombre.split(' · ')[0]}</dd></div>
               <div class="mt-1 flex gap-2"><dt class="text-muted">Ruta:</dt><dd><code class="text-[13px]">/demo/{p.slug}</code></dd></div>
             </dl>
             <div class="flex gap-3 lg:col-span-3 lg:justify-end">

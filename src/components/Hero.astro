@@ -1,71 +1,74 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { waLink, mapsPerfil, ratingTxt, tieneResenas } from '../data/prospectos';
-import HeroPieza from './HeroPieza.astro';
+import { waLink, mapsPerfil, tieneResenas } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
-const ed = p.tema === 'editorial';
 const estudio = p.tipo === 'estudio';
-const cta1 = estudio ? 'Evaluar mi caso ahora' : 'Cotizar mi seguro ahora';
 const titular = p.titular.join('');
 const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
-const strip = [
-  { k: 'Calificación en Google', v: ratingTxt(p), s: p.rating === null ? 'a confirmar' : 'sobre 5 estrellas' },
-  { k: 'Reseñas', v: p.resenas > 0 ? String(p.resenas) : '—', s: p.resenas > 0 ? 'públicas en Google Maps' : 'a confirmar', href: p.resenas > 0 ? mapsPerfil(p) : undefined },
-  { k: estudio ? 'Jurisdicción' : 'Zona de atención', v: p.zona || 'A confirmar', s: p.rubro, text: true },
-  { k: estudio ? 'Áreas de práctica' : 'Ramos', v: String(p.areas.length), s: p.areas.map((a) => a.titulo).slice(0, 2).join(', ') },
+const cta1 = estudio ? 'Evaluar mi caso' : 'Cotizar mi seguro';
+
+const ficha: [string, string][] = [
+  ...(p.zona ? ([[estudio ? 'Jurisdicción' : 'Zona de atención', p.zona]] as [string, string][]) : []),
+  ...(p.matricula ? ([['Matrícula', p.matricula]] as [string, string][]) : []),
+  ['Primera orientación', estudio ? 'Online, en tres pasos y sin costo' : 'Cotización guiada en tres pasos'],
+  ...(p.respuesta ? ([['Respuesta habitual', p.respuesta]] as [string, string][]) : []),
 ];
-const btnP = 'press w-full sm:w-auto inline-flex items-center justify-center bg-accent px-7 py-4 text-[15px] font-semibold text-accent-ink transition hover:opacity-90 rounded-ctl';
-const btnS = ed
-  ? 'press w-full sm:w-auto inline-flex items-center justify-center border border-rule px-7 py-4 text-[15px] font-semibold transition hover:bg-ink hover:text-bg rounded-ctl'
-  : 'press w-full sm:w-auto inline-flex items-center justify-center border border-rule px-7 py-4 text-[15px] font-semibold transition hover:border-accent hover:text-accent rounded-ctl';
+const metricas = tieneResenas(p)
+  ? [
+      { k: 'Calificación en Google', v: p.rating!.toFixed(1), s: 'sobre 5' },
+      { k: 'Reseñas públicas', v: String(p.resenas), s: 'en Google Maps', href: mapsPerfil(p) },
+    ]
+  : [];
 ---
 <section id="inicio">
-  {ed ? (
-    <div class="mx-auto max-w-6xl px-5 pb-14 pt-14 sm:px-8 sm:pt-20">
-      <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
-        <div class="hero-in lg:col-span-7">
-          <h1 class="display text-[clamp(2.8rem,5.8vw,5.4rem)]">{titular}</h1>
-          <p class="mt-7 max-w-lg text-[1.05rem] leading-relaxed text-muted">{p.bajada}</p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href="#herramienta" class={btnP}>{cta1}</a>
-            <a href={wa} target="_blank" rel="noopener" class={btnS}>Consultar por WhatsApp</a>
-          </div>
+  <div class="mx-auto max-w-6xl px-5 pb-14 pt-14 sm:px-8 sm:pb-20 sm:pt-20">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="hero-in lg:col-span-7">
+        <h1 class="display text-[clamp(2.5rem,5.2vw,4.7rem)]">{titular}</h1>
+        <p class="mt-7 max-w-xl text-[1.05rem] leading-relaxed text-muted">{p.bajada}</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href="#herramienta" class="press inline-flex w-full items-center justify-center bg-accent px-7 py-4 text-[15px] font-semibold text-accent-ink transition hover:opacity-90 sm:w-auto">{cta1}</a>
+          <a href={wa} target="_blank" rel="noopener" class="press inline-flex w-full items-center justify-center border border-rule px-7 py-4 text-[15px] font-semibold transition hover:bg-ink hover:text-bg sm:w-auto">Consultar por WhatsApp</a>
         </div>
-        <div class="hidden lg:col-span-5 lg:block"><HeroPieza p={p} /></div>
       </div>
+
+      <aside class="lg:col-span-4 lg:col-start-9" aria-label={estudio ? 'Datos del estudio' : 'Datos del productor'}>
+        <div class="border-t-2 border-rule pt-4">
+          <p class="text-sm text-muted">{estudio ? 'Especialidades' : 'Coberturas'}</p>
+          <ol class="mt-3 divide-y divide-line border-b border-line">
+            {p.areas.map((a, i) => (
+              <li class="flex items-baseline gap-4 py-3">
+                <span class="num w-8 shrink-0 text-sm text-muted">{String(i + 1).padStart(2, '0')} /</span>
+                <span class="display text-xl">{a.titulo}</span>
+              </li>
+            ))}
+          </ol>
+          <dl class="divide-y divide-line text-[14px]">
+            {ficha.map(([k, v]) => (
+              <div class="grid grid-cols-[8.5rem_1fr] gap-3 py-3"><dt class="text-muted">{k}</dt><dd class="font-medium">{v}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </aside>
     </div>
-  ) : (
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="grid-cols-lines flex min-h-[min(78vh,720px)] items-end pb-12 pt-16 sm:border-x sm:border-line sm:px-10 sm:pb-14 sm:pt-24">
-        <div class="grid w-full gap-12 lg:grid-cols-12 lg:items-end">
-          <div class="hero-in lg:col-span-7">
-            <h1 class="display text-[clamp(2.4rem,4.1vw,3.9rem)]">{titular}</h1>
-            <p class="mt-8 max-w-lg text-[1.05rem] leading-relaxed text-muted">{p.bajada}</p>
-            <div class="mt-8 flex flex-wrap gap-3">
-              <a href="#herramienta" class={btnP}>{cta1}</a>
-              <a href={wa} target="_blank" rel="noopener" class={btnS}>Consultar por WhatsApp</a>
-            </div>
+  </div>
+
+  {metricas.length > 0 && (
+    <div class="border-y border-line">
+      <dl class="mx-auto grid max-w-6xl grid-cols-2 sm:px-8">
+        {metricas.map((c, i) => (
+          <div class:list={['px-5 py-6 sm:px-0', i > 0 && 'border-l border-line pl-5 sm:pl-8']}>
+            <dt class="text-[13px] text-muted">{c.k}</dt>
+            <dd class="mt-1.5 flex items-baseline gap-3">
+              {c.href
+                ? <a href={c.href} target="_blank" rel="noopener" class="display num text-4xl link-u">{c.v}</a>
+                : <span class="display num text-4xl">{c.v}</span>}
+              <span class="text-[13px] text-muted">{c.s}</span>
+            </dd>
           </div>
-          <div class="hidden lg:col-span-5 lg:block"><HeroPieza p={p} /></div>
-        </div>
-      </div>
+        ))}
+      </dl>
     </div>
   )}
-
-  <div class:list={[ed ? 'border-y border-rule' : 'border-y border-line']}>
-    <dl class="mx-auto grid max-w-6xl grid-cols-2 lg:grid-cols-4">
-      {strip.map((c, i) => (
-        <div class:list={['px-5 py-6 sm:px-8', i % 2 === 1 && 'border-l border-line', i > 1 && 'border-t border-line lg:border-t-0', i > 0 && 'lg:border-l lg:border-line', i === 0 && 'lg:border-l-0']}>
-          <dt class="text-[13px] text-muted">{c.k}</dt>
-          <dd class="mt-1.5">
-            {c.href
-              ? <a href={c.href} target="_blank" rel="noopener" class="display text-4xl link-u">{c.v}</a>
-              : <span class:list={['display', c.text ? 'text-2xl sm:text-3xl' : 'text-4xl']}>{c.v}</span>}
-            <span class="mt-1 block text-[13px] text-muted">{c.s}</span>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  </div>
 </section>
