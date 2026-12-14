@@ -277,11 +277,10 @@ export const prospectos: Prospecto[] = [
     titular: ['Su caso, defendido por quienes ', 'litigan', ' todos los días en Tribunales.'],
     bajada:
       'Accidentes de tránsito, ART y enfermedades profesionales, despidos e indemnizaciones, sucesiones y familia. Un estudio con 474 reseñas y una calificación perfecta en Google.',
-    direccion: 'Zona Tribunales, Ciudad Autónoma de Buenos Aires',
-    direccionPendiente: true,
+    direccion: 'Av. Pte. Roque Sáenz Peña 616',
     horarios: HORARIO_ESTUDIO,
     horariosPendiente: true,
-    mapaQuery: 'Tribunales, Ciudad Autónoma de Buenos Aires',
+    mapaQuery: 'Av. Pte. Roque Sáenz Peña 616, Ciudad Autónoma de Buenos Aires, Argentina',
     herramienta: ['transito', 'art', 'enfermedad', 'despido', 'sucesiones'],
     areas: [
       {
