@@ -1,7 +1,7 @@
 import { CASOS, CUANDO, DOCUMENTACION, evaluar, mensajeWhatsApp } from '../data/casos';
-import { esc, waUrl, progreso, chipCls, btnPrimary, btnGhost, pasar } from './ui';
+import { esc, waUrl, progreso, chipCls, btnPrimary, btnGhost, pasar, accionContacto } from './ui';
 
-interface Config { nombre: string; waBase: string; casos: string[] }
+interface Config { nombre: string; waBase: string; tieneWa: boolean; tel: string; telTxt: string; casos: string[] }
 
 const root = document.getElementById('evaluador');
 if (root) {
@@ -56,7 +56,7 @@ if (root) {
           <p class="mb-3 text-[13px] font-medium text-muted">Resumen listo para enviar</p>
           <pre class="whitespace-pre-wrap rounded-ctl bg-soft p-4 font-[inherit] text-[13px] leading-relaxed">${esc(msg)}</pre>
           <div class="mt-4 flex flex-wrap gap-3">
-            <a href="${waUrl(cfg.waBase, msg)}" target="_blank" rel="noopener" class="${btnPrimary}">Enviar por WhatsApp</a>
+            ${accionContacto(cfg, msg, btnPrimary)}
             <button type="button" data-copiar class="${btnGhost}">Copiar resumen</button>
           </div>
         </div>

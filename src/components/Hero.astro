@@ -1,11 +1,11 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { waLink, waConsulta, mapsPerfil, tieneResenas, tienePuntaje } from '../data/prospectos';
+import { contacto, waConsulta, mapsPerfil, tieneResenas, tienePuntaje } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const estudio = p.tipo === 'estudio';
 const titular = p.titular.join('');
-const wa = waLink(p, waConsulta(p));
+const c = contacto(p, waConsulta(p));
 const cta1 = estudio ? 'Evaluar mi caso' : 'Cotizar mi seguro';
 
 const ficha: [string, string][] = [
@@ -29,7 +29,7 @@ const metricas = tieneResenas(p)
         <p class="mt-7 max-w-xl text-[1.05rem] leading-relaxed text-muted">{p.bajada}</p>
         <div class="mt-9 flex flex-wrap gap-3">
           <a href="#herramienta" class="press inline-flex w-full items-center justify-center bg-accent px-7 py-4 text-[15px] font-semibold text-accent-ink transition hover:opacity-90 sm:w-auto">{cta1}</a>
-          <a href={wa} target="_blank" rel="noopener" class="press inline-flex w-full items-center justify-center border border-rule px-7 py-4 text-[15px] font-semibold transition hover:bg-ink hover:text-bg sm:w-auto">Consultar por WhatsApp</a>
+          {c && <a href={c.href} {...(c.tipo === 'wa' ? { target: '_blank', rel: 'noopener' } : {})} class="press inline-flex w-full items-center justify-center border border-rule px-7 py-4 text-[15px] font-semibold transition hover:bg-ink hover:text-bg sm:w-auto">{c.consulta}</a>}
         </div>
       </div>
 

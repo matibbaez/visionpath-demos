@@ -46,6 +46,8 @@ export interface Prospecto {
   resenas: number;
   /** Número internacional sin +, ej. 5491122334455. Vacío = abre WhatsApp sin destinatario */
   whatsapp: string;
+  /** Teléfono tal como figura en la planilla; habilita el botón "Llamar" cuando no hay WhatsApp */
+  telefono?: string;
   eyebrow: string;
   titular: [string, string, string]; // [antes, destacado (cursiva), después]
   bajada: string;
@@ -180,6 +182,7 @@ interface Semilla {
   zona: string;
   direccion: string;
   whatsapp: string;
+  telefono?: string;
   rating: number | null;
   resenas: number;
   tema: Tema;
@@ -217,6 +220,7 @@ function crear(s: Semilla): Prospecto {
     rating: s.rating,
     resenas: s.resenas,
     whatsapp: s.whatsapp,
+    telefono: s.telefono,
     eyebrow: zona ? `${rubro} · ${zona}` : rubro,
     titular,
     bajada: `${estudio ? 'Orientación en' : 'Cotizamos y comparamos:'} ${lista}.${reputacion}`,
@@ -258,6 +262,42 @@ const semillas: Semilla[] = [
   // Sumado el 14/12: falta zona, dirección, calificación y reseñas.
   { slug: 'bas-abogadas', nombre: 'Bas Abogadas', tipo: 'estudio', zona: '', direccion: '', whatsapp: '5491131890646', rating: null, resenas: 0, tema: 'obsidian' },
   // Sumado el 14/12: nombre a confirmar, sin contacto ni datos todavía.
+  // ── Activos por contactar (planilla maestra, 15/12/2026). Sin WhatsApp confirmado => whatsapp '' y la demo ofrece "Llamar". ──
+  { slug: 'guevara-gimenez', nombre: 'Estudio Jurídico Guevara, Gimenez & Asoc.', tipo: 'estudio', zona: 'Lanús', direccion: 'Av. 9 de Julio 2041 esq. O\'Higgins', telefono: '11 3260-8102', whatsapp: '5491132608102', rating: 5, resenas: 8, tema: 'editorial' },
+  { slug: 'montes-de-oca', nombre: 'Organización Montes de Oca', tipo: 'seguros', zona: 'Avellaneda', direccion: 'Juan Bautista Palaá 467', telefono: '11 6083-9480', whatsapp: '5491159887070', rating: 5, resenas: 114, tema: 'editorial' },
+  { slug: 'castillo-seguros', nombre: 'Castillo Federico - Productor Asesor de Seguros', tipo: 'seguros', zona: 'Avellaneda', direccion: 'Sarmiento 461', telefono: '11 7843-2030', whatsapp: '5491178432030', rating: 5, resenas: 4, tema: 'obsidian' },
+  { slug: 'vidal-seguros', nombre: 'Sebastian Vidal Productor de Seguros', tipo: 'seguros', zona: 'Avellaneda', direccion: 'San Martín 2031', telefono: '11 5509-6285', whatsapp: '5491155096285', rating: 3.7, resenas: 3, tema: 'editorial' },
+  { slug: 'mastromaure', nombre: 'Productora de Seguros Mastromaure', tipo: 'seguros', zona: 'Avellaneda', direccion: 'Gral. Pico 231', telefono: '11 5566-7012', whatsapp: '5491155667012', rating: 5, resenas: 7, tema: 'obsidian' },
+  { slug: 'estudio-diz', nombre: 'Estudio Jurídico Diz', tipo: 'estudio', zona: 'Lanús', direccion: 'Joaquín V. González 2887', telefono: '11 5263-0851', whatsapp: '5491167494074', rating: 5, resenas: 154, tema: 'obsidian' },
+  { slug: 'ferraris', nombre: 'Estudio Jurídico Sebastián Ferraris & Asociados', tipo: 'estudio', zona: 'Lanús', direccion: 'Av. Hipólito Yrigoyen 4125 Of. 1', telefono: '11 6459-6254', whatsapp: '5491164596254', rating: 5, resenas: 76, tema: 'editorial' },
+  { slug: 'totxo', nombre: 'Totxo & Asociados', tipo: 'estudio', zona: 'Lanús', direccion: 'Ministro Brin 2932', telefono: '11 3650-7446', whatsapp: '', rating: 5, resenas: 56, tema: 'obsidian' },
+  { slug: 'grupo-avellaneda', nombre: 'Grupo Avellaneda - Productor Asesor de Seguros', tipo: 'seguros', zona: 'Avellaneda', direccion: 'Av. Manuel Belgrano 550 2° B', telefono: '11 6932-9243', whatsapp: '', rating: 5, resenas: 15, tema: 'editorial' },
+  { slug: 'cupolo', nombre: 'Jorge Cupolo e Hijos', tipo: 'seguros', zona: 'Avellaneda', direccion: 'Brasil 651', telefono: '4208-8399', whatsapp: '5491163702435', rating: 4.9, resenas: 107, tema: 'obsidian' },
+  { slug: 'fernandez-seguros', nombre: 'Fernández Seguros', tipo: 'seguros', zona: 'Avellaneda', direccion: '9 de Julio 64', telefono: '11 4222-3897', whatsapp: '5491152490908', rating: 4.9, resenas: 96, tema: 'editorial' },
+  { slug: 'nv-abogados', nombre: 'NV Abogados', tipo: 'estudio', zona: 'Lanús', direccion: 'Av. Hipólito Yrigoyen 4368 1°A', telefono: '11 2201-1651', whatsapp: '5491122011651', rating: 4.8, resenas: 63, tema: 'editorial' },
+  { slug: 'luis-paez', nombre: 'Estudio Jurídico Luis Paez & Asociados', tipo: 'estudio', zona: 'Lanús', direccion: 'Magallanes 3304', telefono: '11 3574-4328', whatsapp: '5491135744328', rating: 5, resenas: 17, tema: 'obsidian' },
+  { slug: 'baldrich', nombre: 'Estudio Jurídico Integral Baldrich & Asociados', tipo: 'estudio', zona: 'Lanús', direccion: 'Dr. A. Melo 2654', telefono: '11 2190-5751', whatsapp: '5491121905751', rating: 5, resenas: 18, tema: 'editorial' },
+  { slug: 'juarez', nombre: 'Estudio Jurídico Dra. Juárez', tipo: 'estudio', zona: 'Lanús', direccion: 'Olegario V. Andrade 159', telefono: '11 2861-7364', whatsapp: '5491128617364', rating: 5, resenas: 31, tema: 'obsidian' },
+  { slug: 'bazzano', nombre: 'Juan Bazzano - Asesor de seguros', tipo: 'seguros', zona: 'Avellaneda', direccion: 'Iberá 154 Dto 6', telefono: '11 6254-5353', whatsapp: '5491162545353', rating: 5, resenas: 78, tema: 'obsidian' },
+  { slug: 'parkes', nombre: 'Estudio Parkes', tipo: 'estudio', zona: 'Lomas de Zamora', direccion: 'Mariano Boedo 375', telefono: '0800-222-6048', whatsapp: '', rating: 4.8, resenas: 112, tema: 'editorial', refs: ['despido', 'danos'] },
+  { slug: 'lenardon', nombre: 'Estudio Jurídico Adrián Lenardón', tipo: 'estudio', zona: 'Lomas de Zamora', direccion: 'Tte. Gral. Ricchieri 55', telefono: '11 4095-0088', whatsapp: '', rating: 4.9, resenas: 95, tema: 'obsidian', refs: ['despido', 'art', 'sucesiones', 'danos'] },
+  { slug: 'nancy-gomez', nombre: 'Dra. Nancy B. Gómez', tipo: 'estudio', zona: 'Quilmes', direccion: 'Suipacha 177', telefono: '+54 9 11 5529-8580', whatsapp: '5491155298580', rating: 5, resenas: 77, tema: 'editorial', refs: ['sucesiones'] },
+  { slug: 'tms-abogados', nombre: 'TMS Abogados', tipo: 'estudio', zona: 'Lomas de Zamora', direccion: 'Laprida 418', telefono: '11 4292-7959', whatsapp: '', rating: null, resenas: 0, tema: 'obsidian', refs: ['despido', 'art', 'sucesiones'] },
+  { slug: 'bellofatto', nombre: 'Estudio Jurídico Dr. Bellofatto & Asoc.', tipo: 'estudio', zona: 'Lomas de Zamora', direccion: 'Laprida 732', telefono: '11 6157-5089', whatsapp: '5491161575089', rating: null, resenas: 0, tema: 'editorial', refs: ['despido', 'danos', 'transito'] },
+  { slug: 'echevarria', nombre: 'Estudio Jurídico Dra. Hosanna Echevarría', tipo: 'estudio', zona: 'CABA, Tribunales', direccion: 'Lavalle 1768', telefono: '11 5601-1132', whatsapp: '5491156011132', rating: null, resenas: 0, tema: 'obsidian', refs: ['sucesiones', 'transito'] },
+  { slug: 'kader', nombre: 'Dra. Valeria Kader | Abogada Laboral', tipo: 'estudio', zona: 'Lomas de Zamora', direccion: 'Laprida 432', telefono: '11 6299-9829', whatsapp: '5491162999829', rating: 5, resenas: 34, tema: 'editorial', refs: ['despido', 'transito', 'sucesiones'] },
+  { slug: 'abogados-especialistas-art', nombre: 'Abogados especialistas ART', tipo: 'estudio', zona: 'Quilmes', direccion: 'Garibaldi 335', telefono: '11 4914-2580', whatsapp: '', rating: 5, resenas: 30, tema: 'obsidian', refs: ['despido', 'art'] },
+  { slug: 'bms', nombre: 'Estudio Jurídico BMS', tipo: 'estudio', zona: 'Lomas de Zamora', direccion: 'Av. Hipólito Yrigoyen 8774', telefono: '11 6093-0878', whatsapp: '5491160930878', rating: 4.8, resenas: 30, tema: 'editorial', refs: ['transito', 'art', 'enfermedad'] },
+  { slug: 'borsa', nombre: 'Estudio Borsa Abogados', tipo: 'estudio', zona: 'Quilmes', direccion: 'Alsina 95', telefono: '11 2334-6490', whatsapp: '5491123346490', rating: 5, resenas: 24, tema: 'obsidian', refs: ['transito', 'art', 'despido', 'sucesiones'] },
+  { slug: 'sr-abogados', nombre: 'SR Abogados & Asociados', tipo: 'estudio', zona: 'Quilmes, Bernal Oeste', direccion: 'Av. Los Quilmes 1021', telefono: '11 3065-1440', whatsapp: '5491130651440', rating: null, resenas: 0, tema: 'editorial', refs: ['despido', 'art', 'enfermedad', 'transito', 'sucesiones'] },
+  { slug: 'dario-sanchez', nombre: 'Dario Sánchez Abogado Estudio Jurídico', tipo: 'estudio', zona: 'Quilmes', direccion: 'Aristóbulo del Valle 769', telefono: '11 5460-2385', whatsapp: '5491154602385', rating: 5, resenas: 20, tema: 'obsidian', refs: ['sucesiones', 'transito', 'despido'] },
+  { slug: 'upr-abogados', nombre: 'UPR Abogados - Accidentes de tránsito', tipo: 'estudio', zona: 'CABA, Microcentro', direccion: 'Sarmiento 747', telefono: '11 5400-4238', whatsapp: '5491154004238', rating: 5, resenas: 13, tema: 'editorial', refs: ['transito'] },
+  { slug: 'cobo', nombre: 'Estudio Cobo & Asoc.', tipo: 'estudio', zona: 'Lomas de Zamora, Las Lomitas', direccion: 'Mariano Sánchez de Loria 341', telefono: '+54 9 11 3254-0405', whatsapp: '5491132540405', rating: 5, resenas: 11, tema: 'obsidian', refs: ['transito', 'art', 'enfermedad', 'sucesiones'] },
+  { slug: 'moreau', nombre: 'Estudio Jurídico Moreau Abogados', tipo: 'estudio', zona: 'CABA, Tribunales', direccion: 'Tucumán 1650', telefono: '11 6102-5050', whatsapp: '5491161025050', rating: null, resenas: 0, tema: 'editorial', refs: ['transito', 'art', 'despido'] },
+  { slug: 'acevedo-lago', nombre: 'Estudio Jurídico Acevedo-Lago y asoc.', tipo: 'estudio', zona: 'Avellaneda', direccion: 'Florentino Ameghino 833', telefono: '11 5142-7121', whatsapp: '5491151427121', rating: 5, resenas: 43, tema: 'obsidian' },
+  { slug: 'cano-zacarias', nombre: 'Cano - Zacarías, Productores Asesores de Seguros', tipo: 'seguros', zona: 'Quilmes', direccion: 'Aimé Tschiffely 4300', telefono: '11 6455-3337', whatsapp: '5491164553337', rating: 4.8, resenas: 24, tema: 'editorial' },
+  { slug: 'vodeb', nombre: 'Estudio Vodeb & Asoc. Abogados', tipo: 'estudio', zona: 'Avellaneda', direccion: 'Av. Bartolomé Mitre 351', telefono: '11 4201-0059', whatsapp: '', rating: 4.1, resenas: 21, tema: 'editorial' },
+  { slug: 'lomas-seguros', nombre: 'Organización Lomas Seguros Generales', tipo: 'seguros', zona: 'Lomas de Zamora', direccion: 'Av. Colombres 1495', telefono: '11 5313-4904', whatsapp: '5491153134904', rating: 4.6, resenas: 20, tema: 'obsidian' },
   { slug: 'san-carlos', nombre: 'Organización San Carlos', tipo: 'seguros', zona: '', direccion: '', whatsapp: '', rating: null, resenas: 0, tema: 'editorial' },
 ];
 const nuevos: Prospecto[] = semillas.map(crear);
@@ -477,3 +517,16 @@ export const identidad = (p: Prospecto): Identidad =>
 export const rubroZona = (p: Prospecto) => (p.zona ? `${p.rubro} en ${p.zona}` : p.rubro);
 export const mapsEmbed = (p: Prospecto) =>
   `https://www.google.com/maps?q=${encodeURIComponent(p.mapaQuery)}&z=15&output=embed`;
+
+/** dígitos para tel: (formato nacional, sin 0 ni +54 salvo 0800) */
+export const telHref = (p: Prospecto) => {
+  const d = (p.telefono ?? '').replace(/\D/g, '').replace(/^549/, '');
+  return d ? `tel:${d}` : '';
+};
+/** Contacto principal: WhatsApp si hay número confirmado; si no, llamada; si no hay nada, null. */
+export const contacto = (p: Prospecto, texto: string) =>
+  p.whatsapp
+    ? { tipo: 'wa' as const, href: waLink(p, texto), corto: 'WhatsApp', largo: 'Escribir por WhatsApp', consulta: 'Consultar por WhatsApp' }
+    : p.telefono
+      ? { tipo: 'tel' as const, href: telHref(p), corto: 'Llamar', largo: `Llamar al ${p.telefono}`, consulta: `Llamar al ${p.telefono}` }
+      : null;

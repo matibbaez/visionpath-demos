@@ -3,6 +3,13 @@ export const esc = (s: string) =>
 
 export const waUrl = (base: string, texto: string) => `${base}?text=${encodeURIComponent(texto)}`;
 
+interface Contacto { waBase: string; tieneWa: boolean; tel: string; telTxt: string }
+/** Acción principal de contacto: WhatsApp con el resumen, o llamada si el cliente no tiene WhatsApp confirmado */
+export function accionContacto(cfg: Contacto, msg: string, cls: string): string {
+  if (cfg.tieneWa || !cfg.tel) return `<a href="${waUrl(cfg.waBase, msg)}" target="_blank" rel="noopener" class="${cls}">Enviar por WhatsApp</a>`;
+  return `<a href="${esc(cfg.tel)}" class="${cls}">Llamar al ${esc(cfg.telTxt)}</a>`;
+}
+
 export function progreso(pasos: string[], actual: number): string {
   return `<ol class="mb-8 flex items-center gap-3 text-[12px] font-medium" aria-label="Progreso">${pasos
     .map((p, i) => {

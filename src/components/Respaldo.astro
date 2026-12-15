@@ -1,13 +1,13 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { mapsEmbed, mapsPerfil, waLink, waConsulta, tieneResenas, tienePuntaje, tieneDireccion } from '../data/prospectos';
+import { mapsEmbed, mapsPerfil, contacto, waConsulta, tieneResenas, tienePuntaje, tieneDireccion } from '../data/prospectos';
 import Cabecera from './Cabecera.astro';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const resenas = tieneResenas(p);
 const puntaje = tienePuntaje(p);
 const dir = tieneDireccion(p);
-const wa = waLink(p, waConsulta(p));
+const c = contacto(p, waConsulta(p));
 ---
 <section class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
   {resenas && (
@@ -25,7 +25,7 @@ const wa = waLink(p, waConsulta(p));
   )}
 
   <div id="contacto">
-    <Cabecera n={resenas ? '05' : '04'} label="Contacto" titulo={dir ? 'Dónde encontrarnos' : 'Escríbanos y coordinamos una cita'} />
+    <Cabecera n={resenas ? '05' : '04'} label="Contacto" titulo={dir ? 'Dónde encontrarnos' : c?.tipo === 'tel' ? 'Llámenos y coordinamos una cita' : 'Escríbanos y coordinamos una cita'} />
     <div data-reveal class:list={['mt-10 grid border-y border-line', dir ? 'md:grid-cols-3 md:divide-x md:divide-line' : 'md:grid-cols-2 md:divide-x md:divide-line']}>
       {dir && (
         <div class="py-6 md:pr-6">
@@ -36,11 +36,11 @@ const wa = waLink(p, waConsulta(p));
       <div class:list={['border-t border-line py-6 md:border-t-0', dir ? 'md:px-6' : 'md:pr-6']}>
         <h3 class="text-sm text-muted">Atención</h3>
         <p class="display mt-2 text-2xl">Con cita previa</p>
-        <p class="mt-2 text-[14px] text-muted">Coordinamos día y horario por WhatsApp{p.respuesta ? `; respuesta ${p.respuesta}` : ''}.</p>
+        <p class="mt-2 text-[14px] text-muted">Coordinamos día y horario por {c?.tipo === 'tel' ? 'teléfono' : 'WhatsApp'}{p.respuesta ? `; respuesta ${p.respuesta}` : ''}.</p>
       </div>
       <div class:list={['border-t border-line py-6 md:border-t-0', dir ? 'md:pl-6' : 'md:pl-6']}>
         <h3 class="text-sm text-muted">Contacto directo</h3>
-        <a href={wa} target="_blank" rel="noopener" class="press mt-3 inline-flex bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:opacity-90">Escribir por WhatsApp</a>
+        {c && <a href={c.href} {...(c.tipo === 'wa' ? { target: '_blank', rel: 'noopener' } : {})} class="press mt-3 inline-flex bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:opacity-90">{c.largo}</a>}
         <a href={mapsPerfil(p)} target="_blank" rel="noopener" class="mt-3 block text-sm link-u">Ver en Google Maps</a>
       </div>
     </div>

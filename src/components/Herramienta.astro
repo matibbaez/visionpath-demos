@@ -1,14 +1,15 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { waBase } from '../data/prospectos';
+import { waBase, telHref } from '../data/prospectos';
 import Cabecera from './Cabecera.astro';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const estudio = p.tipo === 'estudio';
+const contactoCfg = { waBase: waBase(p), tieneWa: p.whatsapp !== '', tel: telHref(p), telTxt: p.telefono ?? '' };
 const config = JSON.stringify(
   estudio
-    ? { nombre: p.nombre, waBase: waBase(p), casos: p.herramienta }
-    : { nombre: p.nombre, waBase: waBase(p), ramos: p.herramienta, respuesta: p.respuesta ?? 'a la brevedad' },
+    ? { nombre: p.nombre, ...contactoCfg, casos: p.herramienta }
+    : { nombre: p.nombre, ...contactoCfg, ramos: p.herramienta, respuesta: p.respuesta ?? 'a la brevedad' },
 );
 const pasos = estudio
   ? [
