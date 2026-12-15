@@ -272,7 +272,7 @@ export const prospectos: Prospecto[] = [
     tema: 'editorial',
     rating: 5.0,
     resenas: 474,
-    whatsapp: '',
+    whatsapp: '5491127111987',
     eyebrow: 'Estudio jurídico · Tribunales, CABA',
     titular: ['Su caso, defendido por quienes ', 'litigan', ' todos los días en Tribunales.'],
     bajada:
@@ -460,8 +460,13 @@ export const waBase = (p: Prospecto) => `https://wa.me/${p.whatsapp}`;
 export const waLink = (p: Prospecto, texto: string) => `${waBase(p)}?text=${encodeURIComponent(texto)}`;
 export const mapsPerfil = (p: Prospecto) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.nombre} ${p.zona}`.trim())}`;
-/** Hay puntaje y reseñas relevadas: si no, la UI oculta todo lo de Google */
-export const tieneResenas = (p: Prospecto) => p.rating !== null && p.resenas > 0;
+/** Hay reseñas relevadas (con o sin puntaje): si no, la UI oculta todo lo de Google */
+export const tieneResenas = (p: Prospecto) => p.resenas > 0;
+/** Con reseñas pero sin puntaje: se muestra solo la cantidad, sin estrellas */
+export const tienePuntaje = (p: Prospecto) => p.rating !== null;
+/** Mensaje prellenado de WhatsApp para los botones de contacto */
+export const waConsulta = (p: Prospecto) =>
+  p.tipo === 'estudio' ? `Hola, quiero hacer una consulta legal con ${p.nombre}.` : `Hola, quiero hacer una consulta a ${p.nombre}.`;
 /** Con dirección real se muestra mapa; sin ella, solo contacto directo */
 export const tieneDireccion = (p: Prospecto) => p.direccion.trim() !== '';
 /** Estudios: editorial jurídica. Seguros: patrimonial, claro u oscuro según `tema`. */

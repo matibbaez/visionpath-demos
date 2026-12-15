@@ -1,22 +1,23 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { mapsEmbed, mapsPerfil, waLink, tieneResenas, tieneDireccion } from '../data/prospectos';
+import { mapsEmbed, mapsPerfil, waLink, waConsulta, tieneResenas, tienePuntaje, tieneDireccion } from '../data/prospectos';
 import Cabecera from './Cabecera.astro';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const resenas = tieneResenas(p);
+const puntaje = tienePuntaje(p);
 const dir = tieneDireccion(p);
-const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
+const wa = waLink(p, waConsulta(p));
 ---
 <section class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
   {resenas && (
     <div id="reputacion" class="mb-20">
-      <Cabecera n="04" label="Reputación en Google Maps" titulo={`${p.resenas} reseñas públicas, un promedio de ${p.rating!.toFixed(1)}`} />
+      <Cabecera n="04" label="Reputación en Google Maps" titulo={puntaje ? `${p.resenas} reseñas públicas, un promedio de ${p.rating!.toFixed(1)}` : `${p.resenas} reseñas en Google`} />
       <div class="mt-10 flex flex-wrap items-end gap-x-10 gap-y-6" data-reveal>
-        <p class="display num text-[clamp(4.5rem,12vw,8rem)] leading-none">{p.rating!.toFixed(1)}</p>
+        <p class="display num text-[clamp(4.5rem,12vw,8rem)] leading-none">{puntaje ? p.rating!.toFixed(1) : p.resenas}</p>
         <div class="pb-2">
-          <p class="text-2xl text-accent" aria-label={`${p.rating!.toFixed(1)} de 5 estrellas`}>★★★★★</p>
-          <p class="mt-2 max-w-md text-muted">Es el promedio real de la ficha en Google Maps. Las reseñas completas están en la fuente, sin filtros.</p>
+          {puntaje && <p class="text-2xl text-accent" aria-label={`${p.rating!.toFixed(1)} de 5 estrellas`}>★★★★★</p>}
+          <p class="mt-2 max-w-md text-muted">{puntaje ? 'Es el promedio real de la ficha en Google Maps. Las reseñas completas están en la fuente, sin filtros.' : 'Reseñas públicas de la ficha en Google Maps. Se pueden leer completas en la fuente, sin filtros.'}</p>
           <a href={mapsPerfil(p)} target="_blank" rel="noopener" class="mt-3 inline-block text-sm font-semibold link-u">Leer las {p.resenas} reseñas en Google</a>
         </div>
       </div>

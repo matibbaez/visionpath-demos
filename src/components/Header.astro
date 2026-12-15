@@ -1,6 +1,6 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { waLink, rubroZona, tieneResenas } from '../data/prospectos';
+import { waLink, waConsulta, rubroZona, tieneResenas } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const estudio = p.tipo === 'estudio';
@@ -10,7 +10,7 @@ const links = [
   ...(tieneResenas(p) ? [['#reputacion', 'Reputación']] : []),
   ['#contacto', 'Contacto'],
 ];
-const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
+const wa = waLink(p, waConsulta(p));
 ---
 <header class="sticky top-0 z-40 border-b border-rule bg-bg">
   <div id="lectura" class="absolute inset-x-0 -bottom-px h-0.5 bg-accent" aria-hidden="true"></div>

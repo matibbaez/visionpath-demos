@@ -1,11 +1,11 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { waLink, mapsPerfil, tieneResenas } from '../data/prospectos';
+import { waLink, waConsulta, mapsPerfil, tieneResenas, tienePuntaje } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
 const estudio = p.tipo === 'estudio';
 const titular = p.titular.join('');
-const wa = waLink(p, `Hola, quiero hacer una consulta a ${p.nombre}.`);
+const wa = waLink(p, waConsulta(p));
 const cta1 = estudio ? 'Evaluar mi caso' : 'Cotizar mi seguro';
 
 const ficha: [string, string][] = [
@@ -16,8 +16,8 @@ const ficha: [string, string][] = [
 ];
 const metricas = tieneResenas(p)
   ? [
-      { k: 'Calificación en Google', v: p.rating!.toFixed(1), s: 'sobre 5' },
-      { k: 'Reseñas públicas', v: String(p.resenas), s: 'en Google Maps', href: mapsPerfil(p) },
+      ...(tienePuntaje(p) ? [{ k: 'Calificación en Google', v: p.rating!.toFixed(1), s: 'sobre 5', href: undefined as string | undefined }] : []),
+      { k: 'Reseñas públicas', v: String(p.resenas), s: 'en Google Maps', href: mapsPerfil(p) as string | undefined },
     ]
   : [];
 ---
@@ -56,7 +56,7 @@ const metricas = tieneResenas(p)
 
   {metricas.length > 0 && (
     <div class="border-y border-line">
-      <dl class="mx-auto grid max-w-6xl grid-cols-2 sm:px-8">
+      <dl class:list={['mx-auto grid max-w-6xl sm:px-8', metricas.length > 1 ? 'grid-cols-2' : 'grid-cols-1']}>
         {metricas.map((c, i) => (
           <div class:list={['px-5 py-6 sm:px-0', i > 0 && 'border-l border-line pl-5 sm:pl-8']}>
             <dt class="text-[13px] text-muted">{c.k}</dt>
