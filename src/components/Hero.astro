@@ -1,17 +1,17 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { contacto, waConsulta, mapsPerfil, tieneResenas, tienePuntaje } from '../data/prospectos';
+import { contacto, waConsulta, mapsPerfil, tieneResenas, tienePuntaje, textos } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
-const estudio = p.tipo === 'estudio';
+const t = textos(p);
 const titular = p.titular.join('');
 const c = contacto(p, waConsulta(p));
-const cta1 = estudio ? 'Evaluar mi caso' : 'Cotizar mi seguro';
+const cta1 = t.cta;
 
 const ficha: [string, string][] = [
-  ...(p.zona ? ([[estudio ? 'Jurisdicción' : 'Zona de atención', p.zona]] as [string, string][]) : []),
+  ...(p.zona ? ([[t.zonaEtiqueta, p.zona]] as [string, string][]) : []),
   ...(p.matricula ? ([['Matrícula', p.matricula]] as [string, string][]) : []),
-  ['Primera orientación', estudio ? 'Online, en tres pasos y sin costo' : 'Cotización guiada en tres pasos'],
+  t.ficha,
   ...(p.respuesta ? ([['Respuesta habitual', p.respuesta]] as [string, string][]) : []),
 ];
 const metricas = tieneResenas(p)
@@ -33,9 +33,9 @@ const metricas = tieneResenas(p)
         </div>
       </div>
 
-      <aside class="lg:col-span-4 lg:col-start-9" aria-label={estudio ? 'Datos del estudio' : 'Datos del productor'}>
+      <aside class="lg:col-span-4 lg:col-start-9" aria-label={t.asideAria}>
         <div class="border-t-2 border-rule pt-4">
-          <p class="text-sm text-muted">{estudio ? 'Especialidades' : 'Coberturas'}</p>
+          <p class="text-sm text-muted">{t.asideEtiqueta}</p>
           <ol class="mt-3 divide-y divide-line border-b border-line">
             {p.areas.map((a, i) => (
               <li class="flex items-baseline gap-4 py-3">

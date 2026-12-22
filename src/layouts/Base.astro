@@ -7,13 +7,17 @@ import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
 
-export type Identidad = 'juridico' | 'patrimonial' | 'patrimonial-oscuro';
-interface Props { title: string; description?: string; identidad?: Identidad }
-const { title, description = 'Vista previa conceptual diseñada por VisionPath.', identidad = 'juridico' } = Astro.props;
-const FONDO: Record<Identidad, string> = { juridico: '#F7F5F0', patrimonial: '#F8F9FA', 'patrimonial-oscuro': '#14171C' };
+import { paletaAcento } from '../data/color';
+export type Identidad = 'juridico' | 'patrimonial' | 'patrimonial-oscuro' | 'servicio';
+interface Props { title: string; description?: string; identidad?: Identidad; acento?: string }
+const { title, description = 'Vista previa conceptual diseñada por VisionPath.', identidad = 'juridico', acento } = Astro.props;
+const FONDO: Record<Identidad, string> = { juridico: '#F7F5F0', patrimonial: '#F8F9FA', 'patrimonial-oscuro': '#14171C', servicio: '#FBFAF7' };
+// Acento propio del prospecto (solo identidades claras): fondo, texto sobre el acento y versión apta para texto
+const pal = acento && identidad !== 'patrimonial-oscuro' ? paletaAcento(acento, FONDO[identidad]) : null;
+const estilo = pal ? `--accent:${pal.accent};--accent-ink:${pal.ink};--accent-fg:${pal.fg}` : undefined;
 ---
 <!doctype html>
-<html lang="es-AR" data-id={identidad}>
+<html lang="es-AR" data-id={identidad} style={estilo}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

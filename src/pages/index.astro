@@ -6,6 +6,7 @@ const IDENTIDADES = {
   juridico: { colores: ['#F7F5F0', '#EFECE5', '#161618', '#1B365D'], nombre: 'Editorial jurídica · marfil, tinta y azul marino' },
   patrimonial: { colores: ['#F8F9FA', '#EEF0F2', '#14171C', '#14532D'], nombre: 'Patrimonial claro · blanco piedra y verde bosque' },
   'patrimonial-oscuro': { colores: ['#14171C', '#181C22', '#ECEEF1', '#5AA6B8'], nombre: 'Patrimonial oscuro · pizarra y azul petróleo' },
+  servicio: { colores: ['#FBFAF7', '#F3F1EC', '#17181B', '#0F766E'], nombre: 'Servicios locales · papel cálido y acento propio' },
 } as const;
 ---
 <Base title="VisionPath · Demos privadas" description="Tablero privado de demos de VisionPath." identidad="juridico">
@@ -24,14 +25,14 @@ const IDENTIDADES = {
         return (
           <li class="grid gap-x-8 gap-y-4 border-b border-rule py-8 lg:grid-cols-12 lg:items-center">
             <div class="flex h-14 w-full max-w-[9rem] border border-line lg:col-span-2" aria-hidden="true" title={t.nombre}>
-              {t.colores.map((c) => <span class="flex-1" style={`background:${c}`}></span>)}
+              {t.colores.map((c, i) => <span class="flex-1" style={`background:${i === 3 && p.acento ? p.acento : c}`}></span>)}
             </div>
             <div class="lg:col-span-4">
               <h2 class="display text-3xl">{p.nombre}</h2>
               <p class="mt-1 text-sm text-muted">{rubroZona(p)}</p>
             </div>
             <dl class="text-sm lg:col-span-3">
-              <div class="flex gap-2"><dt class="text-muted">Herramienta:</dt><dd class="font-medium">{p.tipo === 'estudio' ? 'Pre-evaluador' : 'Cotizador'}</dd></div>
+              <div class="flex gap-2"><dt class="text-muted">Herramienta:</dt><dd class="font-medium">{p.tipo === 'estudio' ? 'Pre-evaluador' : p.tipo === 'seguros' ? 'Cotizador' : 'Pedido guiado'}</dd></div>
               <div class="mt-1 flex gap-2"><dt class="text-muted">Identidad:</dt><dd class="font-medium">{t.nombre.split(' · ')[0]}</dd></div>
               <div class="mt-1 flex gap-2"><dt class="text-muted">Ruta:</dt><dd><code class="text-[13px]">/demo/{p.slug}</code></dd></div>
             </dl>

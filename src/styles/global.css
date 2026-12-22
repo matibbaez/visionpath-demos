@@ -82,6 +82,32 @@
   color-scheme: dark;
 }
 
+/* Identidad 3 · Servicios locales (veterinaria, odontología, estética, taller, etc.): papel cálido, tinta neutra. El acento lo trae cada prospecto. */
+[data-id="servicio"] {
+  --bg: #fbfaf7;
+  --surface: #f3f1ec;
+  --soft: #f3f1ec;
+  --band: #efece5;
+  --ink: #17181b;
+  --muted: #5a5d63;
+  --line: #dedad1;
+  --rule: #17181b;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --f-display: "Inter Variable", system-ui, sans-serif;
+  --f-ui: "Inter Variable", system-ui, sans-serif;
+  --w-display: 600;
+  --ls-display: -0.03em;
+  --lh-display: 1.05;
+  --r: 8px;
+  --map-filter: grayscale(0.4) contrast(1.02);
+  color-scheme: light;
+}
+
+/* Texto en color de acento: usa la versión con contraste suficiente si el acento propio es muy claro */
+.text-accent { color: var(--accent-fg, var(--accent)); }
+.hover\:text-accent:hover { color: var(--accent-fg, var(--accent)); }
+
 html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 .display { font-family: var(--f-display); font-weight: var(--w-display); letter-spacing: var(--ls-display); line-height: var(--lh-display); }
@@ -107,12 +133,12 @@ button:not(:disabled):active, .press:active, [role='radio']:active { transform: 
 .fila .fila-cta { color: var(--muted); }
 .fila .fila-cta span { display: inline-block; transition: transform 220ms var(--ease-ui); }
 @media (hover: hover) and (pointer: fine) {
-  .fila:hover .fila-n, .fila:focus-within .fila-n { color: var(--accent); }
+  .fila:hover .fila-n, .fila:focus-within .fila-n { color: var(--accent-fg, var(--accent)); }
   .fila:hover .fila-t, .fila:focus-within .fila-t { transform: translateX(0.375rem); }
-  .fila:hover .fila-cta, .fila:focus-within .fila-cta, .fila-cta:hover { color: var(--accent); }
+  .fila:hover .fila-cta, .fila:focus-within .fila-cta, .fila-cta:hover { color: var(--accent-fg, var(--accent)); }
   .fila:hover .fila-cta span, .fila:focus-within .fila-cta span { transform: translateX(4px); }
 }
-.fila-cta:focus-visible { color: var(--accent); }
+.fila-cta:focus-visible { color: var(--accent-fg, var(--accent)); }
 
 /* Transición entre pasos: corta, interrumpible, sin bloquear la interacción */
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -127,7 +153,7 @@ button:not(:disabled):active, .press:active, [role='radio']:active { transform: 
 .map-frame { filter: var(--map-filter); }
 .num { font-variant-numeric: tabular-nums; }
 .link-u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: var(--accent); }
-.link-u:hover { color: var(--accent); }
+.link-u:hover { color: var(--accent-fg, var(--accent)); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

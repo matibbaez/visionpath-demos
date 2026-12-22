@@ -6,6 +6,7 @@ import Hero from '../../components/Hero.astro';
 import Herramienta from '../../components/Herramienta.astro';
 import Areas from '../../components/Areas.astro';
 import Recorridos from '../../components/Recorridos.astro';
+import Faq from '../../components/Faq.astro';
 import Respaldo from '../../components/Respaldo.astro';
 import Footer from '../../components/Footer.astro';
 import { prospectos, rubroZona, identidad, type Prospecto } from '../../data/prospectos';
@@ -15,7 +16,7 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props as { p: Prospecto };
 ---
-<Base title={`${p.nombre} · Vista previa por VisionPath`} description={`Vista previa conceptual para ${p.nombre}, ${rubroZona(p).toLowerCase()}.`} identidad={identidad(p)}>
+<Base title={`${p.nombre} · Vista previa por VisionPath`} description={`Vista previa conceptual para ${p.nombre}, ${rubroZona(p).toLowerCase()}.`} identidad={identidad(p)} acento={p.acento}>
   <DemoBar p={p} />
   <Header p={p} />
   <main>
@@ -23,6 +24,7 @@ const { p } = Astro.props as { p: Prospecto };
     <Herramienta p={p} />
     <Areas p={p} />
     <Recorridos p={p} />
+    <Faq p={p} />
     <Respaldo p={p} />
   </main>
   <Footer p={p} />

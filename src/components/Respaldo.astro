@@ -1,9 +1,12 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { mapsEmbed, mapsPerfil, contacto, waConsulta, tieneResenas, tienePuntaje, tieneDireccion } from '../data/prospectos';
+import { mapsEmbed, mapsPerfil, contacto, waConsulta, tieneResenas, tienePuntaje, tieneDireccion, textos } from '../data/prospectos';
 import Cabecera from './Cabecera.astro';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
+const t = textos(p);
+// Con preguntas frecuentes la numeración de las secciones siguientes se corre un lugar
+const base = p.faq?.length ? 5 : 4;
 const resenas = tieneResenas(p);
 const puntaje = tienePuntaje(p);
 const dir = tieneDireccion(p);
@@ -12,7 +15,7 @@ const c = contacto(p, waConsulta(p));
 <section class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
   {resenas && (
     <div id="reputacion" class="mb-20">
-      <Cabecera n="04" label="Reputación en Google Maps" titulo={puntaje ? `${p.resenas} reseñas públicas, un promedio de ${p.rating!.toFixed(1)}` : `${p.resenas} reseñas en Google`} />
+      <Cabecera n={String(base).padStart(2, '0')} label="Reputación en Google Maps" titulo={puntaje ? `${p.resenas} reseñas públicas, un promedio de ${p.rating!.toFixed(1)}` : `${p.resenas} reseñas en Google`} />
       <div class="mt-10 flex flex-wrap items-end gap-x-10 gap-y-6" data-reveal>
         <p class="display num text-[clamp(4.5rem,12vw,8rem)] leading-none">{puntaje ? p.rating!.toFixed(1) : p.resenas}</p>
         <div class="pb-2">
@@ -25,7 +28,7 @@ const c = contacto(p, waConsulta(p));
   )}
 
   <div id="contacto">
-    <Cabecera n={resenas ? '05' : '04'} label="Contacto" titulo={dir ? 'Dónde encontrarnos' : c?.tipo === 'tel' ? 'Llámenos y coordinamos una cita' : 'Escríbanos y coordinamos una cita'} />
+    <Cabecera n={String(resenas ? base + 1 : base).padStart(2, '0')} label="Contacto" titulo={dir ? 'Dónde encontrarnos' : c?.tipo === 'tel' ? `Llámenos y coordinamos ${t.coordina}` : `Escríbanos y coordinamos ${t.coordina}`} />
     <div data-reveal class:list={['mt-10 grid border-y border-line', dir ? 'md:grid-cols-3 md:divide-x md:divide-line' : 'md:grid-cols-2 md:divide-x md:divide-line']}>
       {dir && (
         <div class="py-6 md:pr-6">
@@ -35,7 +38,7 @@ const c = contacto(p, waConsulta(p));
       )}
       <div class:list={['border-t border-line py-6 md:border-t-0', dir ? 'md:px-6' : 'md:pr-6']}>
         <h3 class="text-sm text-muted">Atención</h3>
-        <p class="display mt-2 text-2xl">Con cita previa</p>
+        <p class="display mt-2 text-2xl">{t.atencion}</p>
         <p class="mt-2 text-[14px] text-muted">Coordinamos día y horario por {c?.tipo === 'tel' ? 'teléfono' : 'WhatsApp'}{p.respuesta ? `; respuesta ${p.respuesta}` : ''}.</p>
       </div>
       <div class:list={['border-t border-line py-6 md:border-t-0', dir ? 'md:pl-6' : 'md:pl-6']}>

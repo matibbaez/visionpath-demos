@@ -1,0 +1,23 @@
+---
+import type { Prospecto } from '../data/prospectos';
+import Cabecera from './Cabecera.astro';
+interface Props { p: Prospecto }
+const { p } = Astro.props;
+const preguntas = p.faq ?? [];
+---
+{preguntas.length > 0 && (
+  <section id="preguntas" class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <Cabecera n="04" label="Preguntas frecuentes" titulo="Lo que más nos preguntan" nota="Respuestas generales: se ajustan con los datos reales del negocio." />
+    <div class="mt-12 border-t border-rule">
+      {preguntas.map((f) => (
+        <details class="group border-b border-line" data-reveal>
+          <summary class="flex cursor-pointer list-none items-baseline justify-between gap-6 py-6 text-left [&::-webkit-details-marker]:hidden">
+            <span class="display text-xl sm:text-2xl">{f.p}</span>
+            <span aria-hidden="true" class="shrink-0 text-xl text-muted transition-transform duration-200 group-open:rotate-45">+</span>
+          </summary>
+          <p class="max-w-2xl pb-6 leading-relaxed text-muted">{f.r}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+)}

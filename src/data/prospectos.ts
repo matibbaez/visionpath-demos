@@ -8,7 +8,9 @@
  */
 
 export type Tema = 'editorial' | 'obsidian';
-export type Tipo = 'estudio' | 'seguros';
+export type Tipo = 'estudio' | 'seguros' | 'servicio';
+import { RUBROS, TEXTOS_PEDIDO, FAQ_ESTUDIO, FAQ_SEGUROS, type Faq, type Pedido } from './servicios';
+export type { Faq };
 
 export interface Area {
   titulo: string;
@@ -31,6 +33,8 @@ export interface Recorrido {
   caso: string;
   tramite: string;
   duracion: string;
+  /** id del servicio (rubros de servicio): preselecciona la herramienta */
+  ref?: string;
 }
 
 export interface Prospecto {
@@ -65,6 +69,13 @@ export interface Prospecto {
   /** Recorridos típicos (orientativos), NO resultados de clientes */
   recorridos: Recorrido[];
   resenasDestacadas: Resena[];
+  /** Color de acento propio (hex). Si falta, se usa el de la identidad */
+  acento?: string;
+  /** Preguntas frecuentes. Si hay, aparece la sección */
+  faq?: Faq[];
+  /** Rubro de servicio (clave de RUBROS) y tipo de pedido; solo para tipo 'servicio' */
+  rubroId?: string;
+  pedido?: Pedido;
 }
 
 const HORARIO_ESTUDIO = [
@@ -188,14 +199,63 @@ interface Semilla {
   tema: Tema;
   /** ids de CASOS / RAMOS. Si se omite, se usa un set genérico (ver DEFAULT_*) */
   refs?: string[];
+  /** Texto del rubro tal como figura en la planilla (solo tipo 'servicio') */
+  rubro?: string;
+  /** Clave de RUBROS (solo tipo 'servicio') */
+  rubroId?: string;
+  /** Color de acento (hex) de la planilla */
+  acento?: string;
+  /** Agrega la sección de preguntas frecuentes (los de servicio siempre la llevan) */
+  conFaq?: boolean;
 }
 
-const DEFAULT_REFS: Record<Tipo, string[]> = {
+const DEFAULT_REFS: Record<Exclude<Tipo, 'servicio'>, string[]> = {
   estudio: ['transito', 'art', 'despido', 'danos'],
   seguros: ['auto', 'hogar', 'comercio', 'art'],
 };
 
+/** Prospecto de un rubro de servicio (veterinaria, odontología, taller, etc.) */
+function crearServicio(s: Semilla): Prospecto {
+  const r = RUBROS[s.rubroId!];
+  const refs = s.refs?.length ? s.refs : r.defecto;
+  const areas: Area[] = refs.map((ref) => {
+    const d = r.servicios[ref];
+    return { titulo: d.label, resumen: d.resumen, incluye: d.incluye, tiempo: d.coordina, ref };
+  });
+  const lista = areas.map((a) => a.titulo.toLowerCase()).join(', ');
+  const reputacion =
+    s.rating !== null && s.resenas > 0 ? ` ${s.resenas} reseñas en Google con ${s.rating.toFixed(1)} de calificación.` : '';
+  return {
+    slug: s.slug,
+    nombre: s.nombre,
+    tipo: 'servicio',
+    rubro: s.rubro!,
+    zona: s.zona,
+    tema: s.tema,
+    rating: s.rating,
+    resenas: s.resenas,
+    whatsapp: s.whatsapp,
+    telefono: s.telefono,
+    eyebrow: s.zona ? `${s.rubro} · ${s.zona}` : s.rubro!,
+    titular: r.titular(s.zona),
+    bajada: `${r.bajada(lista)}${reputacion}`,
+    direccion: s.direccion ? (s.zona ? `${s.direccion}, ${s.zona}` : s.direccion) : '',
+    horarios: [],
+    horariosPendiente: true,
+    mapaQuery: s.direccion ? `${s.direccion}, ${s.zona}, Argentina` : `${s.nombre} ${s.zona}`.trim(),
+    areas,
+    herramienta: refs,
+    recorridos: refs.slice(0, 3).map((ref) => ({ rubro: r.servicios[ref].label, ...r.servicios[ref].recorrido, ref })),
+    resenasDestacadas: [],
+    acento: s.acento,
+    faq: r.faq,
+    rubroId: s.rubroId,
+    pedido: r.pedido,
+  };
+}
+
 function crear(s: Semilla): Prospecto {
+  if (s.tipo === 'servicio') return crearServicio(s);
   const estudio = s.tipo === 'estudio';
   const refs = s.refs?.length ? s.refs : DEFAULT_REFS[s.tipo];
   const catalogo = estudio ? AREAS_ESTUDIO : AREAS_SEGUROS;
@@ -232,6 +292,8 @@ function crear(s: Semilla): Prospecto {
     herramienta: refs,
     recorridos: refs.slice(0, 3).map((r) => RECORRIDOS_BASE[r]),
     resenasDestacadas: estudio ? RESENAS_ESTUDIO : RESENAS_SEGUROS,
+    acento: s.acento,
+    faq: s.conFaq ? (estudio ? FAQ_ESTUDIO : FAQ_SEGUROS) : undefined,
   };
 }
 
@@ -354,6 +416,46 @@ const semillas: Semilla[] = [
   { slug: 'segusur-bernal', nombre: 'SEGUSUR Seguros', tipo: 'seguros', zona: 'Bernal', direccion: '', telefono: '11 6381-6824', whatsapp: '5491163816824', rating: 4.6, resenas: 21, tema: 'editorial' },
   { slug: 'np-seguros-gestoria', nombre: 'NP Seguros y Gestoria', tipo: 'seguros', zona: 'San Francisco Solano', direccion: '', telefono: '11 3727-3690', whatsapp: '5491137273690', rating: 5, resenas: 35, tema: 'obsidian' },
   { slug: 'seguros-rivadavia-solano', nombre: 'Seguros Rivadavia y Generales', tipo: 'seguros', zona: 'San Francisco Solano', direccion: '', telefono: '11 6914-7157', whatsapp: '5491169147157', rating: 4.4, resenas: 11, tema: 'editorial' },
+  // ── Tanda 4 (39 prospectos, planilla del 21/12/2026). Sin dirección. El WhatsApp es el celular de la ficha de Maps; salvo ACP, AGL y Divorcio Express (link wa.me en su web), no está confirmado como WhatsApp. ──
+  { slug: 'alfa-pet-shop', nombre: 'Veterinaria Alfa Pet Shop', tipo: 'servicio', rubro: 'Veterinaria y pet shop', rubroId: 'veterinaria', zona: 'Lanús', direccion: '', whatsapp: '5491157324881', rating: 4.9, resenas: 185, tema: 'editorial', acento: '#2A9D8F', refs: ['consulta', 'vacunacion', 'peluqueria', 'petshop'] },
+  { slug: 'veterinaria-wilde', nombre: 'Veterinaria Wilde', tipo: 'servicio', rubro: 'Veterinaria', rubroId: 'veterinaria', zona: 'Wilde, Avellaneda', direccion: '', whatsapp: '5491164096888', rating: 4.8, resenas: 94, tema: 'editorial', acento: '#3BA776' },
+  { slug: 'veterinaria-ohana', nombre: 'Veterinaria Ohana Wilde', tipo: 'servicio', rubro: 'Veterinaria', rubroId: 'veterinaria', zona: 'Wilde, Avellaneda', direccion: '', whatsapp: '5491123939692', rating: 4.6, resenas: 142, tema: 'editorial', acento: '#F4A261' },
+  { slug: 'veterinaria-huesos', nombre: 'Veterinaria Huesos', tipo: 'servicio', rubro: 'Veterinaria', rubroId: 'veterinaria', zona: 'Quilmes', direccion: '', whatsapp: '5491158220491', rating: 4.8, resenas: 539, tema: 'editorial', acento: '#E76F51' },
+  { slug: 'veterinaria-tweety', nombre: 'Veterinaria Tweety Ecografías', tipo: 'servicio', rubro: 'Veterinaria con ecografías', rubroId: 'veterinaria', zona: 'Quilmes', direccion: '', whatsapp: '5491122773059', rating: 4.6, resenas: 1026, tema: 'editorial', acento: '#E9B949', refs: ['ecografias', 'consulta', 'vacunacion'] },
+  { slug: 'odontologia-vallejo', nombre: 'Consultorio Odontológico Dra. Bibiana Vallejo', tipo: 'servicio', rubro: 'Odontología', rubroId: 'odontologia', zona: 'Lomas de Zamora', direccion: '', whatsapp: '5491155151492', rating: 4.9, resenas: 38, tema: 'editorial', acento: '#3A86FF' },
+  { slug: 'odontologia-piacentini', nombre: 'Odontología Integral Dra. Andrea Piacentini', tipo: 'servicio', rubro: 'Odontología y cirugía', rubroId: 'odontologia', zona: 'Lomas de Zamora', direccion: '', whatsapp: '5491134444100', rating: 4.9, resenas: 130, tema: 'editorial', acento: '#4CC9F0', refs: ['consulta', 'arreglos', 'cirugia'] },
+  { slug: 'odontologia-angelucci', nombre: 'Dra. Angelucci Odontología', tipo: 'servicio', rubro: 'Odontología', rubroId: 'odontologia', zona: 'Lanús', direccion: '', whatsapp: '5491149276907', rating: 5, resenas: 24, tema: 'editorial', acento: '#2EC4B6', refs: ['consulta', 'infantil', 'arreglos'] },
+  { slug: 'iberlucea-dental', nombre: 'Iberluceadental - Odontóloga Marcela Espósito', tipo: 'servicio', rubro: 'Odontología y ortodoncia', rubroId: 'odontologia', zona: 'Lanús', direccion: '', whatsapp: '5491135948348', rating: 4.9, resenas: 57, tema: 'editorial', acento: '#0096C7', refs: ['ortodoncia', 'estetica', 'consulta'] },
+  { slug: 'odontologico-sarmiento', nombre: 'Consultorio Odontológico Sarmiento', tipo: 'servicio', rubro: 'Odontología', rubroId: 'odontologia', zona: 'Avellaneda', direccion: '', whatsapp: '5491128019782', rating: 5, resenas: 46, tema: 'editorial', acento: '#1D4ED8' },
+  { slug: 'cekives', nombre: 'CEKIVES - Centro de Kinesiología y Rehabilitación', tipo: 'servicio', rubro: 'Kinesiología', rubroId: 'kinesiologia', zona: 'Quilmes Oeste', direccion: '', whatsapp: '5491157676865', rating: 4.9, resenas: 37, tema: 'editorial', acento: '#00A896', refs: ['traumato', 'columna', 'pelvico'] },
+  { slug: 'fisiosalud-quilmes', nombre: 'FISIOSALUD', tipo: 'servicio', rubro: 'Kinesiología', rubroId: 'kinesiologia', zona: 'Quilmes', direccion: '', whatsapp: '5491124051881', rating: 4.7, resenas: 59, tema: 'editorial', acento: '#52B788' },
+  { slug: 'grupo-kinesis-quilmes', nombre: 'Grupo Kinesis Quilmes', tipo: 'servicio', rubro: 'Kinesiología', rubroId: 'kinesiologia', zona: 'Quilmes', direccion: '', whatsapp: '5491125704268', rating: 4.6, resenas: 82, tema: 'editorial', acento: '#0077B6' },
+  { slug: 'cousins-estetica', nombre: 'Cousins centro de estética', tipo: 'servicio', rubro: 'Estética', rubroId: 'estetica', zona: 'Lanús', direccion: '', whatsapp: '5491133178192', rating: 5, resenas: 65, tema: 'editorial', acento: '#C97C7C' },
+  { slug: 'carpediem-estetica', nombre: 'Carpediem centro de estética', tipo: 'servicio', rubro: 'Estética', rubroId: 'estetica', zona: 'Lanús', direccion: '', whatsapp: '5491158300451', rating: 5, resenas: 39, tema: 'editorial', acento: '#B5838D', refs: ['aparatologia', 'prp', 'laser', 'masajes'] },
+  { slug: 'harmonic-senses', nombre: 'Harmonic Senses', tipo: 'servicio', rubro: 'Estética y spa', rubroId: 'estetica', zona: 'Banfield', direccion: '', whatsapp: '5491120048759', rating: 4.6, resenas: 141, tema: 'editorial', acento: '#9D8189', refs: ['aparatologia', 'corporal', 'masajes'] },
+  { slug: 'fp-estetica', nombre: 'FP Estética Integral', tipo: 'servicio', rubro: 'Estética', rubroId: 'estetica', zona: 'Banfield', direccion: '', whatsapp: '5491131414116', rating: 5, resenas: 24, tema: 'editorial', acento: '#E5989B' },
+  { slug: 'ng-estetica', nombre: 'Estética integral unisex Noelia Gianzanti', tipo: 'servicio', rubro: 'Estética', rubroId: 'estetica', zona: 'Banfield', direccion: '', whatsapp: '5491154957660', rating: 5, resenas: 36, tema: 'editorial', acento: '#BC8A7E' },
+  { slug: 'estudio-cf', nombre: 'Estudio Contable CF', tipo: 'servicio', rubro: 'Estudio contable', rubroId: 'contable', zona: 'CABA, Floresta', direccion: '', whatsapp: '5491138412150', rating: 4.9, resenas: 19, tema: 'editorial', acento: '#1B4965', refs: ['impuestos', 'sueldos', 'balances'] },
+  { slug: 'estudio-acp', nombre: 'ACP Estudio Jurídico - Contable', tipo: 'servicio', rubro: 'Estudio contable y jurídico', rubroId: 'contable', zona: 'Avellaneda y CABA', direccion: '', whatsapp: '5491157607128', rating: 5, resenas: 166, tema: 'editorial', acento: '#2B2D42' },
+  { slug: 'contable-pacheco-rodriguez', nombre: 'Estudio Contable Impositivo Pacheco Rodriguez', tipo: 'servicio', rubro: 'Estudio contable', rubroId: 'contable', zona: 'Quilmes Oeste', direccion: '', whatsapp: '5491157963503', rating: 5, resenas: 16, tema: 'editorial', acento: '#264653', refs: ['impuestos', 'monotributo'] },
+  { slug: 'contable-gondar', nombre: 'Estudio Contable Gondar', tipo: 'servicio', rubro: 'Estudio contable', rubroId: 'contable', zona: 'Berazategui', direccion: '', whatsapp: '5491131461919', rating: 5, resenas: 27, tema: 'editorial', acento: '#3D5A80' },
+  { slug: 'egm-asociados', nombre: 'EGM & Asociados', tipo: 'estudio', zona: 'Avellaneda', direccion: '', whatsapp: '5491141740919', rating: 5, resenas: 7, tema: 'editorial', acento: '#1F3A5F', refs: ['despido', 'sucesiones'], conFaq: true },
+  { slug: 'estudio-raggi', nombre: 'Estudio Jurídico Dr. Pablo Federico Raggi', tipo: 'estudio', zona: 'Lanús', direccion: '', whatsapp: '5491159532761', rating: 4.8, resenas: 29, tema: 'editorial', acento: '#22333B', refs: ['despido', 'sucesiones'], conFaq: true },
+  { slug: 'divorcio-express-tarulla', nombre: 'Divorcio Express - Estudio Jurídico Dra. Victoria Tarulla', tipo: 'estudio', zona: 'CABA, Villa Gral. Mitre', direccion: '', whatsapp: '5491130998533', rating: 4.8, resenas: 89, tema: 'editorial', acento: '#6D597A', refs: ['sucesiones'], conFaq: true },
+  { slug: 'florencia-nunez-seguros', nombre: 'Florencia Nuñez Productora Asesora de Seguros', tipo: 'seguros', zona: 'CABA, Floresta', direccion: '', whatsapp: '5491178989999', rating: 5, resenas: 59, tema: 'editorial', acento: '#0B6E4F', conFaq: true },
+  { slug: 'jtj-arquitectura', nombre: 'JTJ Arquitectura', tipo: 'servicio', rubro: 'Arquitectura y reformas', rubroId: 'arquitectura', zona: 'Lomas de Zamora', direccion: '', whatsapp: '5491121881041', rating: 5, resenas: 29, tema: 'editorial', acento: '#C8553D', refs: ['renders', 'llave', 'proyecto', 'reformas'] },
+  { slug: 'agl-arquitecto', nombre: 'Estudio AGL arquitectos', tipo: 'servicio', rubro: 'Arquitectura y planos municipales', rubroId: 'arquitectura', zona: 'Lomas de Zamora', direccion: '', whatsapp: '5491135737899', rating: 5, resenas: 8, tema: 'editorial', acento: '#B08968', refs: ['planos', 'proyecto', 'reformas'] },
+  { slug: 'myd-arquitectura', nombre: 'MyD Arquitectura', tipo: 'servicio', rubro: 'Arquitectura y reformas', rubroId: 'arquitectura', zona: 'Banfield', direccion: '', whatsapp: '5491165990833', rating: 4.9, resenas: 53, tema: 'editorial', acento: '#A68A64' },
+  { slug: 'arquitectura-borda', nombre: 'Arquitectura Borda', tipo: 'servicio', rubro: 'Arquitectura y reformas', rubroId: 'arquitectura', zona: 'CABA, Floresta', direccion: '', whatsapp: '5491135798418', rating: 4.9, resenas: 11, tema: 'editorial', acento: '#7F5539' },
+  { slug: 'taller-roberto', nombre: 'Taller Mecánico Roberto', tipo: 'servicio', rubro: 'Taller mecánico (cajas automáticas)', rubroId: 'taller', zona: 'Avellaneda', direccion: '', whatsapp: '5491136897631', rating: 4.9, resenas: 63, tema: 'editorial', acento: '#D62828', refs: ['cajas', 'service', 'diagnostico'] },
+  { slug: 'are-service', nombre: 'A.R.E. Service', tipo: 'servicio', rubro: 'Taller (inyección y aire acondicionado)', rubroId: 'taller', zona: 'Avellaneda', direccion: '', whatsapp: '5491127174048', rating: 4.8, resenas: 122, tema: 'editorial', acento: '#F77F00', refs: ['diagnostico', 'aire', 'service'] },
+  { slug: 'taller-jr', nombre: 'Taller mecánico JR', tipo: 'servicio', rubro: 'Taller mecánico', rubroId: 'taller', zona: 'Avellaneda', direccion: '', whatsapp: '5491163816380', rating: 4.8, resenas: 73, tema: 'editorial', acento: '#E63946' },
+  { slug: 'workshop-avellaneda', nombre: 'Workshop Avellaneda', tipo: 'servicio', rubro: 'Taller (inyección electrónica)', rubroId: 'taller', zona: 'Avellaneda', direccion: '', whatsapp: '5491166210133', rating: 4.6, resenas: 28, tema: 'editorial', acento: '#FCA311', refs: ['diagnostico', 'service', 'mecanica'] },
+  { slug: 'dht-aire-acondicionado', nombre: 'Servicios DHT Aire Acondicionado', tipo: 'servicio', rubro: 'Servicio técnico de aire acondicionado', rubroId: 'aire', zona: 'Lanús', direccion: '', whatsapp: '5491132066197', rating: 4.9, resenas: 144, tema: 'editorial', acento: '#0EA5E9' },
+  { slug: 'aire-gfernandez', nombre: 'Aire acondicionado matriculado G. Fernández', tipo: 'servicio', rubro: 'Servicio técnico de aire acondicionado', rubroId: 'aire', zona: 'Lanús', direccion: '', whatsapp: '5491134393030', rating: 5, resenas: 67, tema: 'editorial', acento: '#38BDF8' },
+  { slug: 'onetech-quilmes', nombre: 'OneTech', tipo: 'servicio', rubro: 'Servicio técnico de celulares', rubroId: 'celulares', zona: 'Quilmes', direccion: '', whatsapp: '5491159354067', rating: 4.8, resenas: 514, tema: 'editorial', acento: '#7209B7' },
+  { slug: 'tecno-repair-quilmes', nombre: 'Tecno Repair', tipo: 'servicio', rubro: 'Servicio técnico (celulares y PC)', rubroId: 'celulares', zona: 'Quilmes Oeste', direccion: '', whatsapp: '5491139202669', rating: 4.9, resenas: 262, tema: 'editorial', acento: '#3A0CA3', refs: ['pantalla', 'bateria', 'software', 'pc'] },
+  { slug: 'reparar-quilmes', nombre: 'Reparar Quilmes', tipo: 'servicio', rubro: 'Servicio técnico de celulares', rubroId: 'celulares', zona: 'Quilmes', direccion: '', whatsapp: '5491150500495', rating: 4.9, resenas: 65, tema: 'editorial', acento: '#4361EE' },
 ];
 const nuevos: Prospecto[] = semillas.map(crear);
 
@@ -565,9 +667,86 @@ export const waConsulta = (p: Prospecto) =>
 /** Con dirección real se muestra mapa; sin ella, solo contacto directo */
 export const tieneDireccion = (p: Prospecto) => p.direccion.trim() !== '';
 /** Estudios: editorial jurídica. Seguros: patrimonial, claro u oscuro según `tema`. */
-export type Identidad = 'juridico' | 'patrimonial' | 'patrimonial-oscuro';
+export type Identidad = 'juridico' | 'patrimonial' | 'patrimonial-oscuro' | 'servicio';
 export const identidad = (p: Prospecto): Identidad =>
-  p.tipo === 'estudio' ? 'juridico' : p.tema === 'obsidian' ? 'patrimonial-oscuro' : 'patrimonial';
+  p.tipo === 'estudio' ? 'juridico' : p.tipo === 'servicio' ? 'servicio' : p.tema === 'obsidian' && !p.acento ? 'patrimonial-oscuro' : 'patrimonial';
+
+/** Textos de interfaz según el tipo de prospecto. Estudio y seguros conservan sus textos de siempre. */
+export interface Textos {
+  cta: string;
+  accionItem: string;
+  navTool: string;
+  navAreas: string;
+  asideEtiqueta: string;
+  asideAria: string;
+  ficha: [string, string];
+  zonaEtiqueta: string;
+  herramienta: { label: string; titulo: string; nota: string; salida: string; pasos: { t: string; d: string }[] };
+  areas: { label: string; titulo: string; tiempo: string };
+  recorridos: { label: string; titulo: string; nota: string; duracion: string };
+  atencion: string;
+  coordina: string;
+  tool: 'evaluador' | 'cotizador' | 'turno';
+}
+
+export function textos(p: Prospecto): Textos {
+  if (p.tipo === 'estudio')
+    return {
+      cta: 'Evaluar mi caso', accionItem: 'Evaluar este caso', navTool: 'Evaluar mi caso', navAreas: 'Áreas de práctica',
+      asideEtiqueta: 'Especialidades', asideAria: 'Datos del estudio', zonaEtiqueta: 'Jurisdicción',
+      ficha: ['Primera orientación', 'Online, en tres pasos y sin costo'],
+      herramienta: {
+        label: 'Pre-evaluador de viabilidad', titulo: 'Sepa en tres pasos qué tiene que preparar',
+        nota: 'Una orientación inicial, sin costo y sin compromiso, antes de escribirle al estudio.',
+        salida: 'Al final recibe la lista de documentación para preparar y un resumen listo para enviar al estudio por WhatsApp.',
+        pasos: [
+          { t: 'Elija el tipo de caso', d: 'Accidente, ART, despido u otro motivo de consulta.' },
+          { t: 'Indique cuándo ocurrió', d: 'Así vemos cuánto margen queda para reclamar.' },
+          { t: 'Cuente qué documentación tiene', d: 'Denuncia, recibos, certificados: lo que tenga a mano.' },
+        ],
+      },
+      areas: { label: 'Áreas de práctica', titulo: 'Qué resolvemos y cuánto suele tardar', tiempo: 'Tiempos habituales' },
+      recorridos: { label: 'Recorridos habituales', titulo: 'Así suelen avanzar los casos más comunes', nota: 'Ejemplos de trámites típicos con su duración estimada. No son resultados de clientes.', duracion: 'Duración estimada' },
+      atencion: 'Con cita previa', coordina: 'una cita', tool: 'evaluador',
+    };
+  if (p.tipo === 'seguros')
+    return {
+      cta: 'Cotizar mi seguro', accionItem: 'Cotizar este seguro', navTool: 'Cotizar', navAreas: 'Coberturas',
+      asideEtiqueta: 'Coberturas', asideAria: 'Datos del productor', zonaEtiqueta: 'Zona de atención',
+      ficha: ['Primera orientación', 'Cotización guiada en tres pasos'],
+      herramienta: {
+        label: 'Cotizador guiado', titulo: 'Su cotización en tres pasos',
+        nota: 'Una forma rápida de pedir precio, sin llamadas ni formularios largos.',
+        salida: 'Al final ve su solicitud completa y la envía por WhatsApp con un toque, sin volver a escribir nada.',
+        pasos: [
+          { t: 'Elija el ramo', d: 'Auto, moto, comercio, ART u hogar.' },
+          { t: 'Cuéntenos qué desea asegurar', d: 'Pocos datos del vehículo, local o inmueble.' },
+          { t: 'Deje su nombre', d: 'Con eso armamos el pedido y lo enviamos por WhatsApp.' },
+        ],
+      },
+      areas: { label: 'Coberturas', titulo: 'Qué cubre cada seguro y en cuánto tiempo lo tiene', tiempo: 'Tiempos habituales' },
+      recorridos: { label: 'Pedidos habituales', titulo: 'Así suelen avanzar los pedidos más comunes', nota: 'Ejemplos de trámites típicos con su duración estimada. No son resultados de clientes.', duracion: 'Duración estimada' },
+      atencion: 'Con cita previa', coordina: 'una cita', tool: 'cotizador',
+    };
+  const r = RUBROS[p.rubroId!];
+  const t = TEXTOS_PEDIDO[r.pedido];
+  return {
+    cta: t.cta, accionItem: t.accionServicio, navTool: t.navTool, navAreas: r.asideTitulo,
+    asideEtiqueta: r.asideTitulo, asideAria: r.asideAria, zonaEtiqueta: 'Zona de atención',
+    ficha: [t.fichaClave, t.fichaValor],
+    herramienta: {
+      label: t.label, titulo: t.titulo, nota: t.nota, salida: t.salida,
+      pasos: [
+        { t: 'Elija ' + (r.pedido === 'consulta' ? 'el tema' : 'el servicio'), d: r.pedido === 'consulta' ? 'Lo que necesita resolver.' : 'Lo que necesita, entre los servicios disponibles.' },
+        { t: 'Cuéntenos lo básico', d: 'Un par de datos para atenderlo mejor.' },
+        { t: 'Deje su nombre', d: 'Con eso armamos el pedido y lo enviamos por WhatsApp.' },
+      ],
+    },
+    areas: { label: r.asideTitulo, titulo: 'Qué hacemos y cómo se coordina', tiempo: 'Cómo se coordina' },
+    recorridos: { label: 'Pedidos habituales', titulo: 'Así suelen resolverse los pedidos más comunes', nota: 'Ejemplos de pedidos típicos con una duración orientativa. Se ajustan con los datos reales del negocio.', duracion: 'Duración estimada' },
+    atencion: t.atencion, coordina: t.coordina, tool: 'turno',
+  };
+}
 /** "Estudio jurídico en Quilmes" o solo el rubro si falta la zona */
 export const rubroZona = (p: Prospecto) => (p.zona ? `${p.rubro} en ${p.zona}` : p.rubro);
 export const mapsEmbed = (p: Prospecto) =>

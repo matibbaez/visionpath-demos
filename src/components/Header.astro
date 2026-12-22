@@ -1,12 +1,13 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { contacto, waConsulta, rubroZona, tieneResenas } from '../data/prospectos';
+import { contacto, waConsulta, rubroZona, tieneResenas, textos } from '../data/prospectos';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
-const estudio = p.tipo === 'estudio';
+const t = textos(p);
 const links = [
-  ['#herramienta', estudio ? 'Evaluar mi caso' : 'Cotizar'],
-  ['#areas', estudio ? 'Áreas de práctica' : 'Coberturas'],
+  ['#herramienta', t.navTool],
+  ['#areas', t.navAreas],
+  ...(p.faq?.length ? [['#preguntas', 'Preguntas']] : []),
   ...(tieneResenas(p) ? [['#reputacion', 'Reputación']] : []),
   ['#contacto', 'Contacto'],
 ];

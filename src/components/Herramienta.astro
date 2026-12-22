@@ -1,39 +1,36 @@
 ---
 import type { Prospecto } from '../data/prospectos';
-import { waBase, telHref } from '../data/prospectos';
+import { waBase, telHref, textos } from '../data/prospectos';
+import { RUBROS, TEXTOS_PEDIDO } from '../data/servicios';
 import Cabecera from './Cabecera.astro';
 interface Props { p: Prospecto }
 const { p } = Astro.props;
-const estudio = p.tipo === 'estudio';
+const t = textos(p);
 const contactoCfg = { waBase: waBase(p), tieneWa: p.whatsapp !== '', tel: telHref(p), telTxt: p.telefono ?? '' };
-const config = JSON.stringify(
-  estudio
-    ? { nombre: p.nombre, ...contactoCfg, casos: p.herramienta }
-    : { nombre: p.nombre, ...contactoCfg, ramos: p.herramienta, respuesta: p.respuesta ?? 'a la brevedad' },
-);
-const pasos = estudio
-  ? [
-      { t: 'Elija el tipo de caso', d: 'Accidente, ART, despido u otro motivo de consulta.' },
-      { t: 'Indique cuándo ocurrió', d: 'Así vemos cuánto margen queda para reclamar.' },
-      { t: 'Cuente qué documentación tiene', d: 'Denuncia, recibos, certificados: lo que tenga a mano.' },
-    ]
-  : [
-      { t: 'Elija el ramo', d: 'Auto, moto, comercio, ART u hogar.' },
-      { t: 'Cuéntenos qué desea asegurar', d: 'Pocos datos del vehículo, local o inmueble.' },
-      { t: 'Deje su nombre', d: 'Con eso armamos el pedido y lo enviamos por WhatsApp.' },
-    ];
-const salida = estudio
-  ? 'Al final recibe la lista de documentación para preparar y un resumen listo para enviar al estudio por WhatsApp.'
-  : 'Al final ve su solicitud completa y la envía por WhatsApp con un toque, sin volver a escribir nada.';
+
+let config: string;
+if (t.tool === 'evaluador') config = JSON.stringify({ nombre: p.nombre, ...contactoCfg, casos: p.herramienta });
+else if (t.tool === 'cotizador') config = JSON.stringify({ nombre: p.nombre, ...contactoCfg, ramos: p.herramienta, respuesta: p.respuesta ?? 'a la brevedad' });
+else {
+  const r = RUBROS[p.rubroId!];
+  const tp = TEXTOS_PEDIDO[r.pedido];
+  config = JSON.stringify({
+    nombre: p.nombre,
+    ...contactoCfg,
+    servicios: p.herramienta.map((id) => ({ id, label: r.servicios[id].label, hint: r.servicios[id].hint, campos: r.servicios[id].campos })),
+    pedido: r.pedido,
+    textos: tp,
+    pregunta: r.pedido === 'consulta' ? '¿Sobre qué tema quiere consultar?' : '¿Qué servicio necesita?',
+  });
+}
+const herramientaId = t.tool === 'evaluador' ? 'evaluador' : t.tool === 'cotizador' ? 'cotizador' : 'turno';
 ---
 <section id="herramienta" class="border-y border-rule bg-band">
   <div class="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-12 lg:gap-x-14">
     <div class="lg:col-span-5">
-      <Cabecera n="01" label={estudio ? 'Pre-evaluador de viabilidad' : 'Cotizador guiado'}
-        titulo={estudio ? 'Sepa en tres pasos qué tiene que preparar' : 'Su cotización en tres pasos'}
-        nota={estudio ? 'Una orientación inicial, sin costo y sin compromiso, antes de escribirle al estudio.' : 'Una forma rápida de pedir precio, sin llamadas ni formularios largos.'} />
+      <Cabecera n="01" label={t.herramienta.label} titulo={t.herramienta.titulo} nota={t.herramienta.nota} />
       <ol class="mt-9 hidden border-t border-line lg:block">
-        {pasos.map((s, i) => (
+        {t.herramienta.pasos.map((s, i) => (
           <li class="grid grid-cols-[3rem_1fr] gap-x-3 border-b border-line py-4" data-reveal>
             <span class="num text-sm text-muted">{String(i + 1).padStart(2, '0')} /</span>
             <div>
@@ -43,17 +40,17 @@ const salida = estudio
           </li>
         ))}
       </ol>
-      <p class="mt-5 hidden max-w-md text-[14px] leading-relaxed text-muted lg:block">{salida}</p>
+      <p class="mt-5 hidden max-w-md text-[14px] leading-relaxed text-muted lg:block">{t.herramienta.salida}</p>
     </div>
     <div class="lg:col-span-7">
       <div class="border border-rule bg-bg p-6 sm:p-9 lg:sticky lg:top-24">
-        <div id={estudio ? 'evaluador' : 'cotizador'} data-config={config} aria-live="polite">
+        <div id={herramientaId} data-config={config} aria-live="polite">
           <noscript>Active JavaScript para usar esta herramienta o escríbanos por WhatsApp.</noscript>
         </div>
       </div>
     </div>
   </div>
 </section>
-{estudio
-  ? <script>import '../scripts/evaluador';</script>
-  : <script>import '../scripts/cotizador';</script>}
+{t.tool === 'evaluador' && <script>import '../scripts/evaluador';</script>}
+{t.tool === 'cotizador' && <script>import '../scripts/cotizador';</script>}
+{t.tool === 'turno' && <script>import '../scripts/turno';</script>}
