@@ -750,7 +750,138 @@ const CELULARES: RubroServicio = {
   ],
 };
 
+/* ───────────── Psicología ───────────── */
+const MODALIDAD = sel('modalidad', 'Modalidad', ['Presencial', 'Online', 'Me da igual']);
+const PSICOLOGIA: RubroServicio = {
+  id: 'psicologia',
+  pedido: 'turno',
+  titular: (z) => ['Un espacio de terapia ', 'para usted', z ? ` en ${z}.` : '.'],
+  bajada: (l) => `Turnos para ${l}. Pida el suyo por WhatsApp, con total reserva, y coordinan el primer encuentro.`,
+  asideTitulo: 'Consultas',
+  asideAria: 'Datos del consultorio',
+  defecto: ['adultos', 'ansiedad', 'pareja'],
+  servicios: {
+    adultos: {
+      label: 'Terapia individual para adultos',
+      hint: 'Un espacio propio para trabajar lo que le preocupa',
+      resumen: 'Sesiones individuales para entender lo que le pasa y trabajar con herramientas concretas, a su ritmo.',
+      incluye: ['Primera entrevista de orientación', 'Definición de objetivos del tratamiento', 'Sesiones periódicas', 'Seguimiento de la evolución'],
+      coordina: 'Primera entrevista a coordinar por WhatsApp',
+      campos: [MODALIDAD, sel('motivo', 'Motivo de consulta', ['Malestar general', 'Un momento de cambio', 'Duelo o pérdida', 'Prefiero contarlo en la entrevista'])],
+      recorrido: { caso: 'Primera consulta de terapia individual', tramite: 'Entrevista inicial y plan de trabajo', duracion: 'Una entrevista inicial' },
+    },
+    ansiedad: {
+      label: 'Ansiedad, estrés y ánimo',
+      hint: 'Preocupación, miedos, bajo ánimo',
+      resumen: 'Abordaje de la ansiedad, el estrés y el bajo estado de ánimo con técnicas prácticas para el día a día.',
+      incluye: ['Evaluación de lo que está pasando', 'Técnicas para manejar la ansiedad', 'Trabajo sobre pensamientos y hábitos', 'Seguimiento semanal'],
+      coordina: 'Primera entrevista a coordinar por WhatsApp',
+      campos: [MODALIDAD, sel('motivo', 'Qué siente', ['Ansiedad o nervios', 'Estrés laboral', 'Bajo ánimo', 'Miedos o fobias', 'Otro'])],
+      recorrido: { caso: 'Consulta por ansiedad', tramite: 'Entrevista inicial y plan de trabajo', duracion: 'Una entrevista inicial' },
+    },
+    adolescentes: {
+      label: 'Adolescentes y jóvenes',
+      hint: 'Acompañamiento para esta etapa',
+      resumen: 'Espacio de escucha para adolescentes y jóvenes, con orientación a la familia cuando hace falta.',
+      incluye: ['Entrevista con el joven', 'Orientación a madres y padres', 'Sesiones individuales', 'Coordinación con la escuela si corresponde'],
+      coordina: 'Primera entrevista a coordinar por WhatsApp',
+      campos: [MODALIDAD, sel('edad', 'Edad aproximada', ['12 a 15', '16 a 18', '19 a 25'])],
+      recorrido: { caso: 'Consulta por un adolescente', tramite: 'Entrevista inicial y orientación a la familia', duracion: 'Una entrevista inicial' },
+    },
+    pareja: {
+      label: 'Terapia de pareja',
+      hint: 'Comunicación y acuerdos',
+      resumen: 'Sesiones conjuntas para mejorar la comunicación, ordenar conflictos y tomar decisiones en pareja.',
+      incluye: ['Entrevista conjunta', 'Definición de objetivos en común', 'Trabajo sobre comunicación', 'Sesiones periódicas'],
+      coordina: 'Primera entrevista a coordinar por WhatsApp',
+      campos: [MODALIDAD, sel('motivo', 'Qué buscan', ['Mejorar la comunicación', 'Resolver un conflicto', 'Tomar una decisión', 'Prefiero contarlo en la entrevista'])],
+      recorrido: { caso: 'Consulta de pareja', tramite: 'Entrevista conjunta y objetivos', duracion: 'Una entrevista inicial' },
+    },
+    online: {
+      label: 'Terapia online',
+      hint: 'Desde su casa, por videollamada',
+      resumen: 'Sesiones por videollamada con la misma dedicación que en el consultorio.',
+      incluye: ['Entrevista inicial por videollamada', 'Sesiones periódicas', 'Horarios flexibles', 'Atención desde cualquier lugar'],
+      coordina: 'Primera entrevista a coordinar por WhatsApp',
+      campos: [sel('motivo', 'Motivo de consulta', ['Ansiedad o estrés', 'Bajo ánimo', 'Un momento de cambio', 'Otro']), sel('horario', 'Mejor horario', ['Mañana', 'Tarde', 'Noche'])],
+      recorrido: { caso: 'Consulta online', tramite: 'Entrevista por videollamada', duracion: 'Una entrevista inicial' },
+    },
+  },
+  faq: [
+    { p: '¿Cómo pido el primer turno?', r: 'Elija el tipo de consulta en esta página, indique la modalidad y envíe el pedido por WhatsApp. Le responden para coordinar día y horario.' },
+    { p: '¿Atienden online?', r: 'Consulte por WhatsApp las modalidades disponibles. Muchos consultorios atienden por videollamada además de forma presencial.' },
+    { p: '¿Cuánto dura cada sesión y cada cuánto se hacen?', r: 'Suelen ser sesiones semanales de unos 45 a 50 minutos, pero se ajusta a cada caso. Se define en la primera entrevista.' },
+    { p: '¿Trabajan con obra social o prepaga?', r: 'Consulte por WhatsApp las coberturas y los honorarios vigentes antes de reservar el turno.' },
+  ],
+};
+
+/* ───────────── Nutrición ───────────── */
+const NUTRICION: RubroServicio = {
+  id: 'nutricion',
+  pedido: 'turno',
+  titular: (z) => ['Una alimentación ', 'a su medida', z ? ` con atención en ${z}.` : '.'],
+  bajada: (l) => `Turnos para ${l}. Pida el suyo por WhatsApp y cuéntenos su objetivo.`,
+  asideTitulo: 'Consultas',
+  asideAria: 'Datos del consultorio',
+  defecto: ['consulta', 'descenso', 'patologias'],
+  servicios: {
+    consulta: {
+      label: 'Primera consulta y plan alimentario',
+      hint: 'Evaluación y plan a su medida',
+      resumen: 'Evaluación completa de sus hábitos y objetivos, con un plan de alimentación realista para su vida diaria.',
+      incluye: ['Historia clínica y hábitos', 'Evaluación antropométrica', 'Plan de alimentación personalizado', 'Pautas para empezar'],
+      coordina: 'Turno a coordinar por WhatsApp',
+      campos: [sel('objetivo', 'Objetivo', ['Ordenar mi alimentación', 'Bajar de peso', 'Ganar masa muscular', 'Mejorar un análisis']), sel('modalidad', 'Modalidad', ['Presencial', 'Online', 'Me da igual'])],
+      recorrido: { caso: 'Primera consulta nutricional', tramite: 'Evaluación y plan de alimentación', duracion: 'Una consulta' },
+    },
+    descenso: {
+      label: 'Descenso de peso',
+      hint: 'Cambios sostenibles, sin dietas extremas',
+      resumen: 'Acompañamiento para bajar de peso con cambios graduales que se puedan sostener en el tiempo.',
+      incluye: ['Plan de alimentación gradual', 'Controles periódicos', 'Ajustes según su evolución', 'Estrategias para comidas fuera de casa'],
+      coordina: 'Turno a coordinar por WhatsApp',
+      campos: [sel('motivo', 'Qué busca', ['Bajar de peso', 'Recuperarme tras un período difícil', 'Quiero que me asesoren']), sel('modalidad', 'Modalidad', ['Presencial', 'Online', 'Me da igual'])],
+      recorrido: { caso: 'Descenso de peso', tramite: 'Plan alimentario y controles', duracion: 'Controles cada 2 a 4 semanas' },
+    },
+    deportiva: {
+      label: 'Nutrición deportiva',
+      hint: 'Rendimiento y composición corporal',
+      resumen: 'Planes pensados para su entrenamiento, ya sea para rendimiento, masa muscular o recuperación.',
+      incluye: ['Evaluación de su actividad física', 'Plan según objetivo y entrenamiento', 'Pautas de hidratación y suplementos', 'Seguimiento de composición corporal'],
+      coordina: 'Turno a coordinar por WhatsApp',
+      campos: [sel('deporte', 'Actividad', ['Gimnasio', 'Running', 'Deporte de equipo', 'Otra']), sel('objetivo', 'Objetivo', ['Ganar masa muscular', 'Mejorar rendimiento', 'Bajar grasa', 'Otro'])],
+      recorrido: { caso: 'Plan para entrenar mejor', tramite: 'Evaluación y plan deportivo', duracion: 'Una consulta' },
+    },
+    patologias: {
+      label: 'Patologías y salud',
+      hint: 'Diabetes, colesterol, presión, intolerancias',
+      resumen: 'Alimentación adaptada a condiciones de salud, en conjunto con las indicaciones de su médico.',
+      incluye: ['Revisión de estudios y análisis', 'Plan adaptado a su condición', 'Pautas para el día a día', 'Controles de seguimiento'],
+      coordina: 'Turno a coordinar por WhatsApp',
+      campos: [sel('condicion', 'Condición', ['Diabetes o insulinorresistencia', 'Colesterol o triglicéridos', 'Hipertensión', 'Intolerancias o celiaquía', 'Otra']), sel('modalidad', 'Modalidad', ['Presencial', 'Online', 'Me da igual'])],
+      recorrido: { caso: 'Alimentación para una condición de salud', tramite: 'Revisión de estudios y plan adaptado', duracion: 'Una consulta' },
+    },
+    infantil: {
+      label: 'Nutrición infantil y adolescente',
+      hint: 'Crecimiento y hábitos en familia',
+      resumen: 'Orientación para que chicos y adolescentes se alimenten bien, con pautas que involucran a toda la familia.',
+      incluye: ['Evaluación de crecimiento', 'Plan adecuado a la edad', 'Pautas para la familia', 'Controles de seguimiento'],
+      coordina: 'Turno a coordinar por WhatsApp',
+      campos: [sel('edad', 'Edad', ['Hasta 5 años', '6 a 12 años', 'Adolescente']), txt('motivo', 'Motivo de consulta', 'Ej: selectividad con las comidas')],
+      recorrido: { caso: 'Consulta por un niño o adolescente', tramite: 'Evaluación y pautas para la familia', duracion: 'Una consulta' },
+    },
+  },
+  faq: [
+    { p: '¿Cómo pido un turno?', r: 'Elija el tipo de consulta en esta página, cuéntenos su objetivo y envíe el pedido por WhatsApp. Le responden para coordinar día y horario.' },
+    { p: '¿Qué conviene llevar a la primera consulta?', r: 'Estudios o análisis recientes si los tiene, la medicación que toma y una idea de lo que come en un día típico.' },
+    { p: '¿Atienden online?', r: 'Consulte por WhatsApp las modalidades disponibles. Muchas consultas de seguimiento se pueden hacer por videollamada.' },
+    { p: '¿Cada cuánto son los controles?', r: 'Suelen ser cada 2 a 4 semanas al comienzo, y se espacian a medida que avanza el tratamiento. Se define en la primera consulta.' },
+  ],
+};
+
 export const RUBROS: Record<string, RubroServicio> = {
+  psicologia: PSICOLOGIA,
+  nutricion: NUTRICION,
   veterinaria: VETERINARIA,
   odontologia: ODONTOLOGIA,
   kinesiologia: KINESIOLOGIA,
